@@ -111,7 +111,9 @@ def score(bars, day, ref, way):
 def build(commit: bool, check: bool) -> str:
     with open(LOG, encoding="utf-8", newline="") as f:
         rd = csv.DictReader(f)
-        fields = list(rd.fieldnames) + [c for c in RET_COLS if c not in rd.fieldnames]
+        # `rule` (the desk names the card rule behind the call) sits right after note, so a row the
+        # desk appends by hand can stop there; the return columns the tool fills come last.
+        fields = [c for c in rd.fieldnames if c not in ("rule", *RET_COLS)] + ["rule"] + RET_COLS
         rows = list(rd)
 
     todo = []
@@ -243,6 +245,10 @@ def build(commit: bool, check: bool) -> str:
     if commit:
         bak = LOG + f".bak_{dt.date.today().isoformat()}_outcomes"
         shutil.copy2(LOG, bak)
+        for r in rows:
+            for k in fields:
+                if r.get(k) is None:
+                    r[k] = ""
         with open(LOG, "w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
             w.writeheader()

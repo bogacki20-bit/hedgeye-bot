@@ -97,7 +97,7 @@ HOW EVERY CHECK-IN LOOKS
   - Every buy/short line also shows rp, the bounce or selloff day count, and same-clock volume across those days.
 - Then the rotation: where the capital comes OUT and where it goes IN.
 - Then the stalk list, also sorted by score: names that don't pass every check yet (e.g. day 1-2 of a bounce), each with the exact trigger you're waiting on.
-- Log every scored action in data/stalk/conviction_log.csv (source = desk, taken = pending), and fill in outcomes as they happen.
+- Log every scored action in data/stalk/conviction_log.csv (source = desk, taken = pending), and fill in outcomes as they happen. Fill the rule cell (the column right after note) on every new row: the one card rule behind the call, in a few words, worded the same way every time (for example "Longs: recycle on green", "Longs: 3+ day selloff", "Shorts: day 3+ bounce", "Shorts: cover at range low", "Trade break to MIN", "Trend break exit", "Move how Keith moves"). The rule scorecard (py -m tools.rule_scorecard) groups by that cell (Kris 11/28). Leave ret_1d / ret_5d / ret_20d blank: the evening scorer fills them.
 - At every check-in, match my new Fidelity fills and screenshots to the log: set taken (yes/partial/no) with fill date, price and quantity. A trade of mine with no desk call goes in as a new row, source = kris, scored on the card as of the fill.
 - Stamp every intraday read "as of HH:MM". Breaks are only called at 3:45.
 
