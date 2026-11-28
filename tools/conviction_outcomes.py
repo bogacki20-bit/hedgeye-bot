@@ -11,7 +11,12 @@ data/reviews/week_2026-11-20.md):
   - A day whose high and low cross both marks cannot be ordered on daily bars: "unclear".
   - Rows that are superseded, cancelled or never triggered are not scored.
 
-Read-only by default. --commit writes outcome / outcome_date / days into the blank rows of
+  - Next to the 3% result: ret_1d / ret_5d / ret_20d, the percent move our way from the start
+    price to the close 1, 5 and 20 sessions later (Kris 11/28). Filled as each close arrives.
+  - Kinesis rows (SOL, XAG ...) use the same asset's Yahoo history, since the Kinesis API has
+    live prices only.
+
+Read-only by default. --commit writes outcome / outcome_date / days / ret_* into the blank cells of
 data/stalk/conviction_log.csv (a dated backup is saved first). Rows that already have an outcome
 are never changed; --check re-scores them and prints where the tool and the hand score disagree.
 
@@ -40,6 +45,30 @@ SKIP_TAKEN = {"superseded", "cancelled", "not_triggered"}
 SKIP_SIDE = {"cash_parking", "kinesis_swap"}
 # log ticker -> yfinance symbol, where they differ
 YF = {"BRK.B": "BRK-B", "BRKB": "BRK-B"}
+# Kinesis rows: the Kinesis API gives live prices only (no past days), so history comes from the
+# same asset on Yahoo. Moves are measured in percent on that series from its own price at the call
+# time, never from the Kinesis fill (Kinesis silver runs a percent or two above futures).
+KINESIS_YF = {"SOL": "SOL-USD", "BTC": "BTC-USD", "ETH": "ETH-USD", "XRP": "XRP-USD", "AVAX": "AVAX-USD",
+              "XAG": "SI=F", "KAG": "SI=F", "XAU": "GC=F", "KAU": "GC=F"}
+HORIZONS = (1, 5, 20)          # sessions after the call (or fill) day; calendar days for coins
+RET_COLS = [f"ret_{n}d" for n in HORIZONS]
+
+
+def is_kinesis(r) -> bool:
+    return (r.get("account") or "").strip().lower() == "kinesis"
+
+
+def symbol(r) -> str:
+    t = r["ticker"].strip().upper()
+    if is_kinesis(r) and t in KINESIS_YF:
+        return KINESIS_YF[t]
+    return YF.get(t, t)
+
+
+def horizon_returns(bars, day, ref, way):
+    """{n: percent move our way from `ref` to the close n bars after `day`}; only the bars that exist."""
+    later = sorted(d for d in bars if d > day)
+    return {n: 100 * way * (bars[later[n - 1]][2] / ref - 1) for n in HORIZONS if len(later) >= n}
 
 
 def direction(action: str):
@@ -82,7 +111,7 @@ def score(bars, day, ref, way):
 def build(commit: bool, check: bool) -> str:
     with open(LOG, encoding="utf-8", newline="") as f:
         rd = csv.DictReader(f)
-        fields = rd.fieldnames
+        fields = list(rd.fieldnames) + [c for c in RET_COLS if c not in rd.fieldnames]
         rows = list(rd)
 
     todo = []
@@ -100,14 +129,14 @@ def build(commit: bool, check: bool) -> str:
             continue
         todo.append((r, way, day))
 
-    syms = sorted({YF.get(r["ticker"].strip().upper(), r["ticker"].strip().upper()) for r, _, _ in todo})
+    syms = sorted({symbol(r) for r, _, _ in todo})
     first = min(d for _, _, d in todo)
     daily = daily_bars(syms, first)
     intra = intraday_bars(syms)
 
     scored, no_price, disagree = [], [], []
     for r, way, day in todo:
-        s = YF.get(r["ticker"].strip().upper(), r["ticker"].strip().upper())
+        s = symbol(r)
         bars = daily.get(s)
         if not bars:
             no_price.append(r)
@@ -115,7 +144,7 @@ def build(commit: bool, check: bool) -> str:
         fill_day = day
         ref = None
         if (r.get("taken") or "").strip() in ("yes", "partial"):
-            ref = first_number(r.get("fill_price"))
+            ref = None if is_kinesis(r) else first_number(r.get("fill_price"))
             try:
                 fill_day = dt.date.fromisoformat((r.get("fill_date") or "").strip()) or day
             except ValueError:
@@ -132,6 +161,10 @@ def build(commit: bool, check: bool) -> str:
             no_price.append(r)
             continue
         out, od, n, mtm = score(bars, max(day, fill_day), ref, way)
+        hz = horizon_returns(bars, max(day, fill_day), ref, way)
+        for k, v in hz.items():
+            if not (r.get(f"ret_{k}d") or "").strip():
+                r[f"ret_{k}d"] = f"{v:+.2f}"
         had = (r.get("outcome") or "").strip()
         if had:
             if check and had[:5] != out[:5]:
@@ -142,6 +175,7 @@ def build(commit: bool, check: bool) -> str:
             if out != "open":
                 r["outcome"], r["outcome_date"], r["days"] = out, od.isoformat(), str(n)
         scored.append((r, out_used, mtm))
+        r["_hz"] = hz
 
     L = [f"CONVICTION LOG OUTCOMES  ({dt.datetime.now():%a %m/%d/%Y %H:%M} local)",
          f"Rule: 3% our way before 3% against, daily bars after the call day. {len(rows)} rows in the log.", ""]
@@ -178,6 +212,23 @@ def build(commit: bool, check: bool) -> str:
         "grade " + ((r.get("grade") or "").strip() or "none")
         if (r.get("side") or "").strip() in ("long_entry", "long_add", "short_entry", "short_add") else "~ exits (not shown)"))
 
+    def hz_block(title, key):
+        L.append(title)
+        groups = defaultdict(list)
+        for t in scored:
+            groups[key(t[0])].append(t[0]["_hz"])
+        for k in sorted(groups):
+            parts = []
+            for n in HORIZONS:
+                v = [h[n] for h in groups[k] if n in h]
+                parts.append(f"{n}d {sum(v) / len(v):+.1f}% ({sum(1 for x in v if x > 0)}/{len(v)} up)" if v else f"{n}d none yet")
+            L.append(f"  {k or '(none)':<26} " + "   ".join(parts))
+        L.append("")
+
+    L.append("AVERAGE MOVE OUR WAY AFTER 1, 5 AND 20 SESSIONS (close to close from the start price)")
+    hz_block("  by grade", lambda r: "grade " + ((r.get("grade") or "").strip() or "none"))
+    hz_block("  by kind", lambda r: (r.get("side") or "").strip())
+
     skipped = len(rows) - len(todo)
     L.append(f"Not scored: {skipped} rows (superseded, cancelled, never triggered, cash parking, Kinesis swaps).")
     if no_price:
@@ -193,7 +244,7 @@ def build(commit: bool, check: bool) -> str:
         bak = LOG + f".bak_{dt.date.today().isoformat()}_outcomes"
         shutil.copy2(LOG, bak)
         with open(LOG, "w", encoding="utf-8", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=fields)
+            w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
             w.writeheader()
             w.writerows(rows)
         L.append("")
