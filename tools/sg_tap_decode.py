@@ -19,6 +19,9 @@ The page asks for the same answer several times within seconds, and a quiet name
 again later. Every read is listed in the *_reads table; the rows are stored once, under the first read that
 carried those bytes (data_at). Nothing is overwritten, and a raw file is never changed.
 
+Not a daily job (Kris 11/30): the chain is about 0.5 GB a day in the database, so the raw files are the
+record and a day is loaded only when a study needs it (--day).
+
     py -m tools.sg_tap_decode                 # read-only: what the kept files hold
     py -m tools.sg_tap_decode --commit        # load the tables (files already loaded are skipped)
     py -m tools.sg_tap_decode --day 2026-11-27 [--commit]
