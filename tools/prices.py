@@ -66,6 +66,18 @@ FIXED = {
     "ETH": ("ETH-USD", "crypto", "MFR and Hedgeye mean the coin; Yahoo's ETH is a fund"),
     "USD/YEN": ("USDJPY=X", "fx", ""), "USDJPY": ("USDJPY=X", "fx", ""), "EURUSD": ("EURUSD=X", "fx", ""),
     "GBPUSD": ("GBPUSD=X", "fx", ""), "AUDUSD": ("AUDUSD=X", "fx", ""), "USDCAD": ("USDCAD=X", "fx", ""),
+    "EUR": ("EURUSD=X", "fx", ""), "GBP": ("GBPUSD=X", "fx", ""), "AUD": ("AUDUSD=X", "fx", ""),
+    "CAD": ("USDCAD=X", "fx", "Canadian dollars per US dollar"), "CHF": ("USDCHF=X", "fx", "Swiss francs per US dollar"),
+    "JPY": ("USDJPY=X", "fx", "yen per US dollar"),
+    "AAVE": ("AAVE-USD", "crypto", ""), "ADA": ("ADA-USD", "crypto", ""), "DOGE": ("DOGE-USD", "crypto", ""),
+    "AVAX": ("AVAX-USD", "crypto", ""), "XRP": ("XRP-USD", "crypto", ""),
+    "HSI": ("^HSI", "index", ""), "KOSPI": ("^KS11", "index", ""), "NIFTY": ("^NSEI", "index", ""),
+    "IBOV": ("^BVSP", "index", ""), "AEX": ("^AEX", "index", ""), "IPC": ("^MXX", "index", ""),
+    "JKSE": ("^JKSE", "index", ""), "KLCI": ("^KLSE", "index", ""), "MERV": ("^MERV", "index", ""),
+    "PSEI": ("PSEI.PS", "index", ""), "ATX": ("^ATX", "index", ""), "ISEQ": ("^ISEQ", "index", ""),
+    "PX": (None, "index", "Prague index; Yahoo has no series"), "IMOEX": ("IMOEX.ME", "index", ""),
+    "KAG": ("SI=F", "future", "Kinesis silver, priced off the future"), "KAU": ("GC=F", "future", "Kinesis gold, priced off the future"),
+    "CORE": (None, "cash", "Fidelity core cash"),
     "SPAXX": (None, "cash", "Fidelity money market"), "SPAXX**": (None, "cash", "Fidelity money market"),
     "CORE**": (None, "cash", "Fidelity core cash"), "FDRXX": (None, "cash", "Fidelity money market"),
     "PENDING ACTIVITY": (None, "cash", "Fidelity line, not a holding"),
@@ -108,7 +120,7 @@ def resolve(sp: str):
     m = re.fullmatch(r"([A-Z]{2,5})-?USD", t)
     if m and m.group(1) in COIN_ROOTS:
         return f"{m.group(1)}-USD", "crypto", ""
-    m = re.fullmatch(r"([A-Z]{1,5})[./]([A-Z])", t)
+    m = re.fullmatch(r"([A-Z]{1,5})/([A-Z])", t) or re.fullmatch(r"([A-Z]{1,5})\.([ABC])", t)
     if m:
         return f"{m.group(1)}-{m.group(2)}", "equity", "share class"
     if re.fullmatch(r"[A-Z]{1,5}(-[A-Z])?", t):
@@ -172,7 +184,7 @@ def build_map(commit: bool) -> int:
                 cur.execute(f.read())
             ex.execute_values(cur, """insert into symbol_map (spelling, scope, symbol, asset_type, priced, note)
                                       values %s on conflict (spelling, scope) do update set symbol = excluded.symbol,
-                                      asset_type = excluded.asset_type, priced = excluded.priced or symbol_map.priced,
+                                      asset_type = excluded.asset_type, priced = excluded.priced,
                                       note = excluded.note, updated_at = now()""", rows, page_size=2000)
             c.commit()
         print("  written")
