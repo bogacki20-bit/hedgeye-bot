@@ -112,8 +112,9 @@ def load_universe():
     for t, side in extra_inventory().items():      # desk_watch.csv wins on a conflict
         if (t, side) in ss_removed:                # card: removed from Signal Strength = off the stalk
             continue
-        if (t, side) in etf_removed and EXTRA_SRC.get(t) not in KEITH_SOURCES:
-            continue                               # removed from ETF Pro; only Keith's own newer call brings it back
+        if ((t, side) in etf_removed and t not in INDEX_FUND
+                and EXTRA_SRC.get(t) in ("research", "sector-call ledger")):
+            continue                               # removed from ETF Pro: a research mention alone doesn't bring it back
         if t in INDEX_FUND:                        # the index's daily signal beats a watch-file side (Kris 11/22)
             watch[t] = side
         watch.setdefault(t, side)
