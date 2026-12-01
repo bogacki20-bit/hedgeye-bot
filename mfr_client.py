@@ -221,6 +221,21 @@ def list_watchlist() -> list[str]:
             out.add(t.strip().upper())
         else:
             skipped += 1
+    # 2026-11-21: MFR began answering the LIST call in two parts: "data" holds only
+    # the assets it had ready (196 of ~1,095) and "pending" is a plain list of the
+    # other active tickers. Reading "data" alone made the account look like it had
+    # collapsed to 196 names: the fan-out lost 206 tickers that night and the
+    # enrollment job stayed blocked for ten days. Every pending ticker is active and
+    # fetches normally from /v2/asset/{ticker}. ("noData" and "excluded" are left out.)
+    pending = data.get("pending") if isinstance(data, dict) else None
+    n_pending = 0
+    if isinstance(pending, list):
+        for t in pending:
+            if isinstance(t, str) and t.strip():
+                out.add(t.strip().upper())
+                n_pending += 1
+    if n_pending:
+        log.info("MFR watchlist: %d tickers came in the 'pending' part", n_pending)
     # A 200 with rows but no parseable tickers is a SHAPE CHANGE, not an empty
     # account — the single most likely cause of the 7/20 failure. Say so.
     note = None
