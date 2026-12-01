@@ -100,21 +100,20 @@ def load_universe():
                        where week_of = (select max(week_of) from hedgeye_etf_pro_ranges) order by ticker, week_of desc""")
         etf = dict(cur.fetchall())
         # Dropped from ETF Pro in the last 5 weeks (Kris 12/1: IDX came back through an old research call).
-        cur.execute("""select distinct ticker, bias from hedgeye_etf_pro_ranges
-                       where week_of >= (select max(week_of) from hedgeye_etf_pro_ranges) - 35""")
-        etf_removed = {(t, s) for t, s in cur.fetchall() if etf.get(t) != s}
+        cur.execute("""select ticker, bias, max(week_of) from hedgeye_etf_pro_ranges
+                       where week_of >= (select max(week_of) from hedgeye_etf_pro_ranges) - 35 group by 1, 2""")
+        ETF_DROPPED.clear()
+        ETF_DROPPED.update({t: (s, wk) for t, s, wk in cur.fetchall() if etf.get(t) != s})
     watch = {}
     if os.path.exists(WATCH):
         with open(WATCH, newline="", encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 for t in r["ticker"].split():
                     watch[t] = r["side"]
+                    WATCH_FILE.add(t)
     for t, side in extra_inventory().items():      # desk_watch.csv wins on a conflict
         if (t, side) in ss_removed:                # card: removed from Signal Strength = off the stalk
             continue
-        if ((t, side) in etf_removed and t not in INDEX_FUND
-                and EXTRA_SRC.get(t) in ("research", "sector-call ledger")):
-            continue                               # removed from ETF Pro: a research mention alone doesn't bring it back
         if t in INDEX_FUND:                        # the index's daily signal beats a watch-file side (Kris 11/22)
             watch[t] = side
         watch.setdefault(t, side)
@@ -189,6 +188,8 @@ SOURCES = (
     ("MOMO tracker", _LAST.format(side="sentiment", tab="hedgeye_momo", date="signal_date", win="d14",
                                   extra="and sentiment is not null", tie=", id desc")),
 )
+ETF_DROPPED: dict = {}      # ticker -> (side, last week on ETF Pro) for names it dropped in the last 5 weeks
+WATCH_FILE: set = set()     # tickers listed in data/stalk/desk_watch.csv itself
 EXTRA_SRC: dict = {}        # ticker -> which of the sources above put it on the scanner (filled by extra_inventory)
 YF_KEY = {"ATZ": "ATZAF"}   # Signal Strength lists Aritzia as ATZ; Yahoo only knows the US line, ATZAF
 KEITH_SOURCES = {"The Call", "Macro Show", "KM's Top 3 Things", "Real-Time Alerts"}
@@ -301,6 +302,28 @@ def sides(t, ss, pm, etf, watch):
     if not lg and not sh:
         return "long" if pm.get(t) in LONG_BENCH else "short" if pm.get(t) in SHORT_BENCH else None
     return "both" if lg and sh else "long" if lg else "short" if sh else None
+
+
+def origin(t, ss, pm, etf, held) -> str:
+    """Where a ticker came from (Kris 12/1: "when you give me a ticker I want to know where it came from").
+
+    Every list that carries it now, then a plain note when ETF Pro dropped it in the last 5 weeks.
+    """
+    parts = [f"Signal Strength {s}" for s in ("long", "short") if (t, s) in ss]
+    if pm.get(t):
+        parts.append(f"Position Monitor {pm[t].replace('_', ' ')}")
+    if t in etf:
+        parts.append(f"ETF Pro {etf[t]}")
+    if t in EXTRA_SRC:
+        parts.append(EXTRA_SRC[t])
+    if t in WATCH_FILE:
+        parts.append("desk watch file")
+    if not parts:
+        parts.append("the book only" if t in held else "no list")
+    if t in ETF_DROPPED and t not in etf:      # a name that only changed sides is still on ETF Pro
+        side, wk = ETF_DROPPED[t]
+        parts.append(f"NOT on ETF Pro now (last {side} week {wk:%m/%d})")
+    return ", ".join(parts)
 
 
 def bench_only(t, ss, pm, etf, watch) -> bool:
@@ -607,12 +630,9 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
             vol_falling = vol_fade3 = vol_fade2 = True
         base = dict(ticker=t, px=p, day=day, rp=rp, trade=tr, trend=tn_l, rl=rl, rh=rh,
                     vol3="/".join(_fv(x) for x in vo[-3:]), avg=_fv(a20), streak=streak,
-                    ivrv=ivrv.get(t), rtag=rtag)
+                    ivrv=ivrv.get(t), rtag=rtag, origin=origin(t, ss, pm, etf, held))
         side = sides(t, ss, pm, etf, watch)
         src = "; PM bench only" if bench_only(t, ss, pm, etf, watch) else ""
-        if (not src and t in EXTRA_SRC and t not in etf and pm.get(t) is None
-                and (t, "long") not in ss and (t, "short") not in ss):
-            src = f"; from {EXTRA_SRC[t]}"
         if t in COINS:
             src = "; coin, Crypto Quant" + (f" (fund: {COIN_FUND[t]})" if t in COIN_FUND else "")
         if t in MACRO:
@@ -737,7 +757,7 @@ def fmt(alerts, now):
             iv = f" | IV {i * 100:.0f} vs RV {r * 100:.0f} ({(i / r - 1) * 100:+.0f}%)"
         px = f"{o['px']:.4f}" if o["ticker"] in MACRO and o["px"] < 10 else f"{o['px']:.2f}"    # currency pairs
         lines.append(f"{o['acct'].split()[0]}: {o['action']} {o['ticker']} @ {px} | rp {rp} | "
-                     f"vol {o['vol3']} (avg {o['avg']}){iv} | {o['why']}")
+                     f"vol {o['vol3']} (avg {o['avg']}){iv} | {o['why']} | from: {o.get('origin', '?')}")
     return "\n".join(lines)
 
 
