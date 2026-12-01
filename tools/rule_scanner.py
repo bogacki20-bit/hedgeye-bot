@@ -99,6 +99,10 @@ def load_universe():
         cur.execute("""select distinct on (ticker) ticker, bias from hedgeye_etf_pro_ranges
                        where week_of = (select max(week_of) from hedgeye_etf_pro_ranges) order by ticker, week_of desc""")
         etf = dict(cur.fetchall())
+        # Dropped from ETF Pro in the last 5 weeks (Kris 12/1: IDX came back through an old research call).
+        cur.execute("""select distinct ticker, bias from hedgeye_etf_pro_ranges
+                       where week_of >= (select max(week_of) from hedgeye_etf_pro_ranges) - 35""")
+        etf_removed = {(t, s) for t, s in cur.fetchall() if etf.get(t) != s}
     watch = {}
     if os.path.exists(WATCH):
         with open(WATCH, newline="", encoding="utf-8") as f:
@@ -108,6 +112,8 @@ def load_universe():
     for t, side in extra_inventory().items():      # desk_watch.csv wins on a conflict
         if (t, side) in ss_removed:                # card: removed from Signal Strength = off the stalk
             continue
+        if (t, side) in etf_removed and EXTRA_SRC.get(t) not in KEITH_SOURCES:
+            continue                               # removed from ETF Pro; only Keith's own newer call brings it back
         if t in INDEX_FUND:                        # the index's daily signal beats a watch-file side (Kris 11/22)
             watch[t] = side
         watch.setdefault(t, side)
