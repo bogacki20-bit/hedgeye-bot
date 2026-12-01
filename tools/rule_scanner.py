@@ -11,13 +11,15 @@ alerts (each ticker+action fires once a day; exits fire again at the 3:45 confir
   New / add long   SS or PM long side (bench included since 11/21, tagged "PM bench only"), price above Trade and Trend, 0 <= rp <= .35, red day,
                    volume falling and under the 20-day average, no earnings within 2 days
   New short        SS or PM short side (or a watch short), below Trade and Trend, 3+ green
-                   days, rp >= .65, green today, volume falling, no earnings within 2 days
+                   days, rp >= .65, green today, volume lower on each of the last three up days
+                   (Kris 11/30), no earnings within 2 days
+  Ready tomorrow   the same short checks on day 2 of the bounce: listed last, not an entry
 
 Our own lines (Vola Trade, 89-day EMA) get the 2% buffer; Keith's numbers don't.
 
 rp uses the bot's one canonical range per name (v_screener, the same one tools/rp_resolve.py and the
-other desk tools read): Hedgeye's Risk Range > Hedgeye's Crypto Quant range > Investing Ideas > MFR (5 days) >
-TradingView (10 days). Every line prints which one it used and its date (Kris 11/21).
+other desk tools read): Hedgeye's Risk Range > Hedgeye's Crypto Quant range > ETF Pro's weekly range (Monday
+and Tuesday only; Kris 11/30) > Investing Ideas > MFR (5 days) > TradingView (10 days). Every line prints which one it used and its date (Kris 11/21).
 One difference from v_screener (Kris 11/21): a Hedgeye range is used the day it is published and the next
 trading day (a weekly Monday range: through Tuesday); after that the name falls through to MFR.
 
@@ -419,6 +421,18 @@ def load_ranges(T) -> dict:
             for row, hi, lo, asof in cur.fetchall():
                 if _hedgeye_fresh(asof):
                     out[rows[row]] = (float(hi), float(lo), "hdg", asof)
+        # Keith's weekly ETF Pro range (Kris 11/30; card 11/21): used Monday and Tuesday, ahead of MFR and
+        # TradingView. A daily Hedgeye range (Risk Range, Crypto Quant) still wins, and from Wednesday the
+        # name falls back to what is already in `out`.
+        cur.execute("""select ticker, range_high, range_low, week_of from hedgeye_etf_pro_ranges
+                       where week_of = (select max(week_of) from hedgeye_etf_pro_ranges)
+                         and ticker=any(%s) and range_low is not null and range_high > range_low""", (list(T),))
+        for t, hi, lo, wk in cur.fetchall():
+            if t in COINS or t in MACRO or not _hedgeye_fresh(wk):
+                continue
+            if out.get(t, (None,) * 4)[2] in ("hdg", "cq"):
+                continue
+            out[t] = (float(hi), float(lo), "etf", wk)
         for src, sql in _FALLBACK:
             need = [t for t in T if t not in out and t not in COINS and t not in MACRO
                     and not (src == "hdg" and t in RR_SKIP)]
@@ -578,8 +592,12 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
         # decreasing volume (Kris 11/6): the pullback/bounce days average under the 20-day and today is lighter than yesterday
         n = max(streak, 2)
         vol_falling = vo[-n:].mean() < a20 and vo[-1] < vo[-2]
+        # Shorts (Kris 11/30): buying is drying up when same-clock volume is lower on each of the last three
+        # up days, today included. Earlier days of a longer bounce and the 20-day average don't matter.
+        vol_fade3 = len(vo) >= 3 and vo[-1] < vo[-2] < vo[-3]
+        vol_fade2 = vo[-1] < vo[-2]         # day 2 of a bounce: the "ready tomorrow" line
         if a20 == 0:                    # no volume series (currencies): the volume check can't be read
-            vol_falling = True
+            vol_falling = vol_fade3 = vol_fade2 = True
         base = dict(ticker=t, px=p, day=day, rp=rp, trade=tr, trend=tn_l, rl=rl, rh=rh,
                     vol3="/".join(_fv(x) for x in vo[-3:]), avg=_fv(a20), streak=streak,
                     ivrv=ivrv.get(t), rtag=rtag)
@@ -659,18 +677,22 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                 out.append(dict(base, acct=a, action=f"{'ADD' if longs else 'BUY'} ~${size:.0f}",
                                 why=f"rp {rp:.2f}, red, vol falling; out under {tn_l:.2f}{src}", entry=True))
         if side in ("short",) and rp is not None and tr and tn_s and not any(x[1] < 0 for x in held.get(t, [])):
-            if p < tn_s and p < tr and streak >= 3 and day > 0 and rp >= 0.65 and vol_falling:
+            setup = p < tn_s and p < tr and day > 0 and rp >= 0.65 and venue(t) not in NO_SHORT_VENUE
+            if setup and streak == 2 and vol_fade2:
+                # Day 2 with every other check passed (Kris 11/30): not an entry, shown so it isn't missed.
+                out.append(dict(base, acct=venue(t) or "Individual", action="READY TOMORROW (short)", ready=True,
+                                why=f"day 2 bounce, rp {rp:.2f}, vol lighter than yesterday; a short on a third "
+                                    f"green day with lighter volume; stop {tr:.4g}{src}"))
+            if setup and streak >= 3 and vol_fade3:
                 a = "Individual"
-                if venue(t) in NO_SHORT_VENUE:
-                    continue
                 if venue(t):
                     out.append(dict(base, acct=venue(t), action="SHORT (one step)",
-                                    why=f"day {streak} bounce, rp {rp:.2f}, vol falling; stop {tr:.4g}{src}", entry=True))
+                                    why=f"day {streak} bounce, rp {rp:.2f}, vol falling 3 days; stop {tr:.4g}{src}", entry=True))
                     continue
                 out.append(dict(base, acct=a, action=f"SHORT ~${0.006 * acct[a]:.0f}",
-                                why=f"day {streak} bounce, rp {rp:.2f}, vol falling; stop {tr:.2f}{src}", entry=True))
+                                why=f"day {streak} bounce, rp {rp:.2f}, vol falling 3 days; stop {tr:.2f}{src}", entry=True))
     for o in out:
-        if o.get("entry") and earnings_soon(o["ticker"]):
+        if (o.get("entry") or o.get("ready")) and earnings_soon(o["ticker"]):
             o["skip"] = "earnings within 2 days"
     return [o for o in out if not o.get("skip")]
 
@@ -698,7 +720,7 @@ def fresh(alerts, now, record):
 
 def fmt(alerts, now):
     lines = [f"as of {now:%H:%M}"]
-    for o in sorted(alerts, key=lambda o: (not o.get("exit"), o["acct"], o["ticker"])):
+    for o in sorted(alerts, key=lambda o: (not o.get("exit"), bool(o.get("ready")), o["acct"], o["ticker"])):
         rp = "-" if o["rp"] is None else f"{o['rp']:.2f}"
         if o.get("rtag"):
             rp += f" ({o['rtag']})"
