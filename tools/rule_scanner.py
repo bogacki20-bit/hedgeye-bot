@@ -387,10 +387,17 @@ def crypto_quant_ranges(cur, T) -> dict:
     """
     out: dict = {}
     names = list(T)
-    cur.execute("""select distinct on (name) name, signal_date, thesis from research_calls
+    # The digest names a coin either by ticker or by word (12/3: "Bitcoin", not "BTC"), so match both.
+    alias = {a: t for t in names for a in CQ_ALIASES.get(t, ())}
+    cur.execute("""select name, signal_date, thesis from research_calls
                    where product='crypto_quant' and name=any(%s) and signal_date >= current_date - 7
-                   order by name, signal_date desc, id desc""", (names,))
-    for t, d, thesis in cur.fetchall():
+                   order by signal_date desc, id desc""", (names + list(alias),))
+    seen: set = set()
+    for name, d, thesis in cur.fetchall():
+        t = alias.get(name, name)
+        if t in seen:
+            continue                    # newest note per coin decides, as before
+        seen.add(t)
         m = _RANGE_RE.search(thesis or "")
         if not m:
             continue
@@ -398,6 +405,10 @@ def crypto_quant_ranges(cur, T) -> dict:
         if 0 < lo < hi < lo * 2 and _hedgeye_fresh(d):
             out[t] = (hi, lo, "cq", d)
     return out
+
+
+CQ_ALIASES = {"BTC": ("Bitcoin", "BITCOIN", "bitcoin"), "ETH": ("Ethereum", "ETHEREUM", "Ether"),
+              "SOL": ("Solana", "SOLANA"), "XRP": ("Ripple",), "AVAX": ("Avalanche",)}
 HEDGEYE_RANGE_DAYS = 1      # Kris 11/21: the daily Risk Range always wins; a weekly range (Monday) is good through
                             # Tuesday, then MFR's is used. One weekday of age covers both.
 

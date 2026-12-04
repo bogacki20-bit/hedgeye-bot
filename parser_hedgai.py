@@ -75,13 +75,43 @@ def _split_assets(seg: str) -> list[str]:
     return out
 
 
+# Names HedgAI prints with no ticker -> the fund that trades the same side (12/4: 3 of 5 rows on 12/3 had no
+# ticker, and "S&P 500" / "Nasdaq 100" / "Russell 2000" were read as tickers 500 / 100 / 2000). A long signal on
+# the name is a long in the fund, so no side flip is needed. Yields map to the Risk Range row labels, which the
+# rule scanner skips (RR_SKIP): context only, because a yield call is the opposite side of a bond fund.
+NAME_TICKER = {
+    "s&p 500": "SPY", "s&p": "SPY", "nasdaq 100": "QQQ", "nasdaq": "QQQ", "russell 2000": "IWM", "russell": "IWM",
+    "shanghai composite": "ASHR", "shanghai comp": "ASHR", "china composite": "ASHR",
+    "tesla": "TSLA", "nvidia": "NVDA", "meta": "META", "google": "GOOGL", "netflix": "NFLX",
+    "microsoft": "MSFT", "amazon": "AMZN", "apple": "AAPL",
+    "gold": "GLD", "silver": "SLV", "platinum": "PPLT", "palladium": "PALL", "copper": "CPER", "steel": "SLX",
+    "wti crude oil": "USO", "crude oil": "USO", "brent oil": "BNO", "brent crude oil": "BNO",
+    "natural gas": "UNG", "nat gas": "UNG",
+    "corn": "CORN", "soybean": "SOYB", "soybeans": "SOYB", "wheat": "WEAT", "sugar": "CANE",
+    "bitcoin": "IBIT",
+    "us dollar": "UUP", "usd": "UUP",
+    "euro to us dollar": "FXE", "euro to usd": "FXE", "eur to usd": "FXE",
+    "pound to us dollar": "FXB", "pound to usd": "FXB", "british pound to us dollar": "FXB",
+    "canadian dollar to us dollar": "FXC", "canadian dollar to usd": "FXC", "canadian to us dollar": "FXC",
+    "cad to usd": "FXC",
+    "yen to us dollar": "FXY", "yen vs usd": "FXY", "yen to usd": "FXY",
+    "us dollar to japanese yen": "USDJPY", "us dollar to yen": "USDJPY", "usd to yen": "USDJPY",
+    "ust 2yr yield": "UST2Y", "ust 10yr yield": "UST10Y", "us 10yr yield": "UST10Y",
+    "ust 30yr yield": "UST30Y", "ust 30yr yields": "UST30Y",
+}
+
+
 def _ticker_of(asset_name: str) -> Optional[str]:
+    key = re.sub(r"\s*\(\d{1,2}/\d{1,2}\)\s*$", "", asset_name or "").strip().lower()   # "Copper (6/1)"
+    key = re.sub(r"\s+", " ", key)
+    if key in NAME_TICKER:
+        return NAME_TICKER[key]
     m = TRAIL_TICKER_RE.search(asset_name)
     if not m:
         return None
     tk = m.group(1).upper()
-    # Filter common all-caps words that aren't tickers
-    if tk in {"US", "UST", "EUR", "USD", "ETF", "SPX"}:
+    # Filter common all-caps words that aren't tickers, and bare numbers ("S&P 500" -> "500")
+    if tk in {"US", "UST", "EUR", "USD", "ETF", "SPX"} or tk.isdigit():
         return None
     return tk
 
