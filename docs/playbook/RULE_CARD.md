@@ -1,4 +1,4 @@
-# Rule card (Kris; rewritten 11/14/2026, plus audit round 3 rulings the same evening; SpotGamma rules 11/15; VXN scope 11/16; VIX 30+ ruling 11/20; short press, options note, stop candidate and 2-day range rule 11/21; index rows and yields 11/22)
+# Rule card (Kris; rewritten 11/14/2026, plus audit round 3 rulings the same evening; SpotGamma rules 11/15; VXN scope 11/16; VIX 30+ ruling 11/20; short press, options note, stop candidate and 2-day range rule 11/21; index rows and yields 11/22; adds against cost allowed 12/4)
 
 This is the source of truth for every desk call. It is built on Keith's *Master The Market* (ch. 3–4), his Real-Time Alerts, and Kris's rulings.
 "Laggard / rotate out" or a macro view never overrides it.
@@ -44,7 +44,8 @@ Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `too
 - Cash parking (SPAXX, FDRXX, BUXX) is not sized.
 - **Everything is incremental: longs and shorts both (Kris 11/14; Keith says it repeatedly).** Never open at full size. **A new position opens AT the class MIN in one buy** (audit 11/14), then builds over several days.
   - Steps are 50–150 bp: bigger near the range low, smaller near the top.
-  - Never add to a position that's going against you. Keith's "2-dot" add into a loser is his tactic for coaching his way out of a losing position (getting it off the screen), not a build; his doubled trades win only 19–31%. We don't copy it: our stops handle losers.
+  - **Adds against cost are allowed (Kris 12/4, replaces "never add to a position that's going against you"):** building toward MAX at a better price than the first fill is fine. Every add still has to pass the entry rules (longs: red day, low in the range, 3+ day selloff; shorts: day 3+ green bounce, high in the range) and stay under the class MAX.
+  - **The max-drawdown stops stay (Kris 12/4):** long −5% from cost = close; short 4% against = cover half. No add once a stop has fired. The stop is read off the average cost Fidelity shows after the adds (to be confirmed by Kris).
 - One ticker, one account. Splits that already exist (TLT, BNDD 11/12) are managed by the same lines; flag a split only on a NEW buy.
 
 ## Longs: when to buy
@@ -90,7 +91,7 @@ Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `too
 - Day 3+ of the bounce (consecutive up closes). Day 1–2 names go on the stalk list.
 - **Falling volume = buying exhaustion (Kris 11/13):** volume shrinking day over day across the bounce's up days, today compared at the same clock time. The 20-day average does NOT matter. Heavy-volume bounces: stand aside.
 - Incremental like everything else: open at the 0.5% MIN, never at full size.
-- **Build in steps up to the 2% MAX (Kris 11/14; replaces "one add max").** Add only on a new day-3+ bounce at the top of the range, never into a short that's going against you.
+- **Build in steps up to the 2% MAX (Kris 11/14; replaces "one add max").** Add only on a new day-3+ bounce at the top of the range. A short that's against cost can be added to (Kris 12/4), as long as its 4% stop has not fired.
 - No new short within 2 days of earnings.
 - **No new short when the name's 1-month return is positive** (Keith, audit 11/14). The stalk list shows 1-week, 1-month and 3-month returns.
 - **No new short within 2% under the Trend cloud top:** a name just under Trend is a warning, not a short.
