@@ -186,6 +186,7 @@ here as .txt every time the pack refreshes.
 - RULE_CARD.txt: the rules (lines, sizing, recycling, market picture, conviction score)
 - BUXX_STATUS.txt: the monthly $5,000 BUXX buy window
 - MACRO_CALENDAR.txt: CPI, PPI, jobs, GDP/PCE release dates + Hedgeye's inflation nowcast
+- PROBABILITY_MODEL_PLAN.txt: the research plan (capture everything, one research table, pre-registered tests, then the options strategy); Kris 12/4
 - DESK_SNAPSHOT.txt: the book with every position's range, cloud, Vola Trade and ETF Pro range
 - TODAY_INDEX.txt / TODAY_FULL_TEXT.txt / TODAY_SPOTGAMMA_T1A.txt: today's captured research
 The CSV tables (book, risk ranges, Signal Strength, ETF Pro, quads, FRED) are in ../tables.
@@ -198,7 +199,8 @@ def gemini_start(out: pathlib.Path) -> int:
     g = out / "00_GEMINI_START"
     g.mkdir(parents=True, exist_ok=True)
     pb = ROOT / "docs" / "playbook"
-    pairs = [(pb / f"{k}.md", g / f"{k}.txt") for k in ("QUAD_STATUS", "PORTFOLIO_DIRECTION", "DESK_HANDOFF", "RULE_CARD", "BUXX_STATUS", "MACRO_CALENDAR")]   # DESK_HANDOFF: Kris 11/18
+    pairs = [(pb / f"{k}.md", g / f"{k}.txt") for k in ("QUAD_STATUS", "PORTFOLIO_DIRECTION", "DESK_HANDOFF", "RULE_CARD", "BUXX_STATUS", "MACRO_CALENDAR",
+                                                    "PROBABILITY_MODEL_PLAN")]   # DESK_HANDOFF: Kris 11/18; PLAN: Kris 12/4 (Gemini as a third brain)
     pairs.append((ROOT / "outputs" / "desk_snapshot" / "desk_snapshot_raw.md", g / "DESK_SNAPSHOT.txt"))
     packs = sorted(p for p in (ROOT / "outputs" / "daily_pack").glob("20??-??-??") if p.is_dir()) \
         if (ROOT / "outputs" / "daily_pack").exists() else []
