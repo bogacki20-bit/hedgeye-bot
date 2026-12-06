@@ -38,6 +38,18 @@ Registered: Sun 12/6/2026 10:05 ET, same time as H1 (the TLT example of 11/12-11
 
 Tests counted so far: H1 4 variants × 2 sides, H2 1 × 2 sides = 10.
 
+## H3, H4, H5. The three rules that went on the card 12/6 before "study first"
+Registered: Sun 12/6/2026 11:20 ET, before any result was looked at (Kris: "Yes, test them"). They stay on the card while tested; Kris rules on the numbers.
+
+Shared set-up, same as H1/H2: Keith's daily Risk Range and trend, daily closes and volume (prices_daily), the same names, holdout = entries on or after 7/1/2026. rp = where the close sits in that day's range. A green day = close above the day before; "day N" = the Nth green close in a row (red for longs). **Exit of every piece, same as H2 so the tests compare:** the first close at the middle of the range or past it (short: rp ≤ 0.5; long: rp ≥ 0.5) or after 10 sessions. One open piece per name per test. **Baselines:** short any BEARISH name on any day and hold 7 sessions; buy any BULLISH name and hold 7 sessions.
+**Not modelled:** "below Trade" and "above Trend" (no history of his chart lines; Keith's trend label stands in), MIN and MAX sizes, the 25 bp covers, earnings dates, intraday prices, costs. Volume only for names that trade as themselves or through the fund named in H1.
+
+- **H3. Short cycle: the under-MIN top-up.** Trigger: trend BEARISH, green day 2 or later, rp ≥ 0.65, no volume check. Action: short at that close. Two variants: (a) no stop; (b) the card's 4% stop (a close 4% above entry ends the piece). Win: the piece made money and beat the baseline.
+- **H4. Day-2 adds to a position already owned.** Four variants: shorts day 2 (BEARISH, exactly green day 2, rp ≥ 0.65, volume lighter than the day before); shorts day 3+ (green day 3 or later, rp ≥ 0.65, volume falling across the last three up days); longs day 2 (BULLISH, exactly red day 2, rp ≤ 0.35, no volume check as on the card); longs day 3+ (red day 3 or later, rp ≤ 0.35). Win: the day-2 pieces make money, and going on day 2 does not do clearly worse than waiting for day 3. Also reported: how often a day-2 bounce goes on to day 4 or more, and how far it runs against the day-2 entry.
+- **H5. Inverse funds.** Trigger read on the underlying exactly as H3 (BEARISH, green day 2+, rp ≥ 0.65); the piece is BOUGHT in the fund at the fund's close and sold at the fund's close on the exit day. Pairs: SPX→SH, COMPQ→PSQ, RUT→RWM, NVDA→NVDD, META→METD, MSFT→MSFD, ORCL→ORCS, WTIC→SCO (2x), SILVER→ZSL (2x), XLE→ERY (2x). Reported next to the same pieces taken as a direct short of the underlying fund or stock. Win: the fund pieces make money and track the direct short (2x funds at about twice). One variant.
+
+Tests added: H3 2, H4 4, H5 1 = 7. Running total 17.
+
 ---
 
 ## Results log
@@ -51,3 +63,12 @@ Tests counted so far: H1 4 variants × 2 sides, H2 1 × 2 sides = 10.
 - **H2 shorts (short a bearish name above the range top): did not pay on average.** 222 pieces, won 55%, average -0.42% (median +0.51%: a few big squeezes do the damage); holdout 41, won 59%, -0.26%. Baseline (short any bearish name, 7 sessions): -0.95%, won 43%.
 - **Limits:** 10 tests were run; closes only; no stops, MIN size or costs; the sample is mostly a rising market, which hurts every short test and helps every long one.
 - **Status:** H1 NOT supported as registered. H2 long side supported on the back-test and the holdout: next step is the live paper test (data/stalk/street_fighter_study.csv, rows written at the time). Refinements to register before testing them: (a) H1 only when the range steps against AND price is still in the top half of the range (reduce before the damage, not after); (b) H2 shorts with the 4% stop applied.
+
+### H3, H4 and H5, first back-test, Sun 12/6/2026 (tools/study_h3_h5.py; full tables in data/reviews/study_h3_h5_2026-12-06.md)
+36 names, 4/2023 to 12/2026. Every piece closed at the middle of the range or after 10 sessions. Baselines: short any bearish name 7 sessions -0.95%, won 43%; buy any bullish name +0.55%, won 54%.
+- **H3 short top-up (bearish, green day 2+, rp 0.65+): wins more often than it loses, loses money on average.** 438 pieces, won 60%, median +0.69%, average -0.83% (t -3.1); holdout 92, won 67%, -0.70%. A tenth of the pieces closed 10% or more against. With the 4% stop (on closes): won 57%, average -0.58%; holdout -0.62%. Better hit rate than the baseline, about the same average. The squeezes are the whole problem and a 4% stop on the close does not fix it.
+- **H4 shorts: day 2 was not worse than day 3.** Day 2 with lighter volume: 201 pieces, won 60%, -0.58%; holdout 35, won 66%, -0.95%. Day 3+ with volume fading three days: 90 pieces, won 51%, -1.31%; holdout 14 (too few). After a day-2 entry the bounce went on to day 3 54% of the time, day 4+ 27%, day 5+ 15%.
+- **H4 longs: day 2 and day 3 are the same trade.** Day 2: 529 pieces, won 66%, +0.79% (t 3.7); day 3+: 388, won 71%, +0.86%. Holdout weak for both (+0.23% and +0.08%, under the +0.55% baseline). After a day-2 entry the selloff went on to day 4+ 20% of the time.
+- **H5 inverse funds: the fund tracks the short.** 1x funds 137 pieces, fund -0.76% against -0.85% for the same pieces short; 2x funds 46 pieces, +0.80% against +0.22% (about 2x). No hidden cost over holds this short. So the inverse-fund rule is exactly as good or bad as the short rule it copies. ERY not tested (no prices loaded).
+- **Limits:** 7 tests here, 17 in all. The exit is the study's (middle of the range), not the card's (25 bp covers on red, rp 0.15, Trade and Trend stops). "Below Trade" is not modelled: the card only adds below Trade, and that filter may be what removes the squeezes. Closes only. Mostly a rising market.
+- **Status:** H4 (day 2 in place of day 3) and H5 (funds = shorts) are not contradicted: neither change made things worse than the rule it replaced. H3 is NOT supported as modelled: adding to shorts at the top of the range on a bounce lost money on average, old rule and new alike. Refinement to register before testing: H3 with a "below Trade" stand-in and the card's own exits. Kris to rule.
