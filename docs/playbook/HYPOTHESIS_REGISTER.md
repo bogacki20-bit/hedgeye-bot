@@ -154,3 +154,15 @@ Registered: Sun 12/6/2026 13:20 ET, before any result (Kris: "Yes, test it"). De
 - **What it means for S2:** the short-hold losses in S2 are not caused by trimming. They are the stop collecting losers.
 - **Side finding:** names he trimmed went on to trail SPY over the next 20 and 60 sessions in the earlier period.
 - **Status:** descriptive. Trim rule on the card stands untouched. Idea to register before testing: no trims below the middle of the range unless a stop fires.
+
+## S4. Why the biggest positions did worst: are they the ones built by adding on the way down?
+Registered: Sun 12/6/2026 13:35 ET, before any result (Kris: "I wonder why that is"). Descriptive. The guess written down first: a position gets big by adding, the card adds low in the range, so the biggest positions are the names that kept falling.
+- **Data and matching:** as S2 (long pieces only). A "run" starts with the first buy when the account holds none of the name and ends when it is flat again.
+- **Cuts, listed now:** (1) the piece was bought as the first buy of the run, as an add BELOW the run's first price (adding down), or as an add ABOVE it (adding up); (2) which buy of the run it was: 1st, 2nd-3rd, 4th-6th, 7th or later; (3) the over-$1,000 pieces alone, split the same way as (1).
+- **Measures and check period:** as S2.
+
+### S4, first run, Sun 12/6/2026 (tools/study_s4_adds.py; numbers in data/reviews/study_s4_adds_2026-12-06.md, local only)
+- **The guess was wrong.** Adds made BELOW the run's first price came out about flat in both periods. The pieces that lost in both periods were adds made ABOVE the first price (won 44% then 42%); among the over-$1,000 pieces through September they won 31%. First buys did best (won 58% then 55%).
+- 81% of the over-$1,000 pieces were the 7th buy of the run or later: big positions are late adds, and the losing late adds are the ones bought higher than the name was first bought.
+- **Limits:** dollar totals are small either way; first in, first out decides which buy a sell is charged to; "above the first price" says nothing about where in the range the add was made.
+- **Status:** descriptive. Idea to register before testing: no add to a long above the run's first buy price unless it is low in that day's range, and a cap on the number of adds.
