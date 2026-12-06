@@ -139,3 +139,18 @@ Registered: Sun 12/6/2026 13:05 ET, before any result (Kris: "Yes, run it"). Des
 - **Reading:** long pieces closed within 20 days lost money in every holding band, in both periods; long pieces held 21 days or more made all of it, in both periods; the two about cancel. Shorts made a little in both periods, best when held 6 to 20 days. The largest positions (over $1,000 in the name) did worst in the earlier period; small and mid-size ones made a little.
 - **Caution on cause:** days held is partly a result, not a choice. The -5% stop closes losers early, so short holds collect the losers by construction, and first-in-first-out matching hands a quick trim to the oldest lot. This shows where the dollars were made, not that holding longer would have made more.
 - **Status:** descriptive. Ideas it raises, to register before any test: fewer and longer long holds (does a long that is not stopped in the first 20 days need trimming at all?); a cap on single-name size; shorts held 6 to 20 days against quick covers.
+
+## S3. Do the long trims cost money? A replay of every trim against just holding
+Registered: Sun 12/6/2026 13:20 ET, before any result (Kris: "Yes, test it"). Descriptive.
+- **Data:** every long trim in the fills table (a sell that leaves some of the position on), 1/2/2026 to 12/1/2026, and daily closes. Fills whose price is more than 10% from that day's close are left out (splits), as in S1.
+- **Measure 1, hold instead:** the name's move from the trim price to the close 20 and 60 sessions later, and to the day the position was finally closed in that account (or 12/4 if still open). Plus = the shares sold would have been worth more held. Also minus SPY over the same days, since the cash from a trim could sit in the market. Totals in dollars: the trim's dollars times that move.
+- **Measure 2, did the recycle work:** for each trim, the next add in the same name and account within 20 sessions. Share of trims that were bought back at all, share bought back LOWER than the trim price, and the average gap.
+- **Cuts, listed now:** all trims; range position at the trim (0.85 and up, 0.65-0.85, 0.35-0.65, under 0.35, no stamp); days since the position was opened (under 21, 21 and over).
+- **Check period:** trims from 10/1/2026 on (no 60-session result yet).
+- **Limits known in advance:** it ignores what the freed cash actually earned elsewhere, and the risk a trim takes off; a held position might have hit the 5% stop that the smaller one did not.
+
+### S3, first run, Sun 12/6/2026 (tools/study_s3_trims.py; numbers in data/reviews/study_s3_trims_2026-12-06.md, local only)
+- **Reading:** the trims did not cost money. In both periods the trimmed name was lower 20 sessions later more often than not, and lower still against SPY; trims at the top of the range were the best ones and were bought back lower about 70% of the time. The one group that gave money up: trims made LOW in the range (rp under 0.35) through September; from 10/1 the same group saved money, so it is not settled.
+- **What it means for S2:** the short-hold losses in S2 are not caused by trimming. They are the stop collecting losers.
+- **Side finding:** names he trimmed went on to trail SPY over the next 20 and 60 sessions in the earlier period.
+- **Status:** descriptive. Trim rule on the card stands untouched. Idea to register before testing: no trims below the middle of the range unless a stop fires.
