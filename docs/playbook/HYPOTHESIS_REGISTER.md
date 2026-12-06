@@ -125,3 +125,17 @@ Registered: Sun 12/6/2026 12:55 ET, before any result (Kris: "there has to be a 
 - **Correction made after the first run, before reading any cut:** averages were wrecked by split-distorted prices (5-day "returns" of +28%). Fills whose price is more than 10% from that day's close are now left out (109 ticker-days) and the median is shown next to the average. No cut was added or dropped.
 - **Reading:** no cut of the entry (range band, trend, with-the-card or not, account) separated good entries from bad ones in BOTH periods. Long entries ran about level with SPY to 9/30 and ahead of it from 10/1. Short entries were ahead over 5 to 10 sessions and the gain was gone by 20 in both periods. Long sells at the top of the range were good sells to 9/30 and not after.
 - **Status:** descriptive only, nothing for the card. Next cuts to register before running: closed-lot profit by holding time and by position size; the same study on names split by source list.
+
+## S2. Closed-trade profit by how long it was held and how big the position was
+Registered: Sun 12/6/2026 13:05 ET, before any result (Kris: "Yes, run it"). Descriptive, not a rule test.
+- **Data:** every stock and fund buy, sell, short sale and cover in the Fidelity activity (7/1/2025 to 12/4/2026, loaded today), no options. Each sell is matched to the oldest open buy in that account and name (first in, first out); each cover to the oldest open short.
+- **Per closed piece:** dollars made or lost, percent, calendar days held, and the dollars held in that name right after the opening fill.
+- **The cuts, all listed now:** (1) long against short; (2) days held: same day, 1-2, 3-5, 6-10, 11-20, 21-60, over 60; by side; (3) position size at the open: under $100, $100-250, $250-500, $500-1,000, over $1,000; (4) how long winners were held against losers; (5) by the month the piece was closed; (6) account.
+- **Measures:** total dollars, number of pieces, share that made money, average percent, and dollars made per $100 put to work.
+- **Check period:** pieces closed from 10/1/2026 on, shown next to the earlier ones.
+- **Limits known in advance:** sells of positions bought before 7/2025 have no matching buy and are left out (counted); splits distort a matched pair, so pairs with a move beyond +/-70% are left out (counted); identical same-day fills are stored once; open positions are not in it; within one day the order of fills is not known, so buys are taken before sells.
+
+### S2, first run, Sun 12/6/2026 (tools/study_s2_closed.py; numbers in data/reviews/study_s2_closed_2026-12-06.md, local only)
+- **Reading:** long pieces closed within 20 days lost money in every holding band, in both periods; long pieces held 21 days or more made all of it, in both periods; the two about cancel. Shorts made a little in both periods, best when held 6 to 20 days. The largest positions (over $1,000 in the name) did worst in the earlier period; small and mid-size ones made a little.
+- **Caution on cause:** days held is partly a result, not a choice. The -5% stop closes losers early, so short holds collect the losers by construction, and first-in-first-out matching hands a quick trim to the oldest lot. This shows where the dollars were made, not that holding longer would have made more.
+- **Status:** descriptive. Ideas it raises, to register before any test: fewer and longer long holds (does a long that is not stopped in the first 20 days need trimming at all?); a cap on single-name size; shorts held 6 to 20 days against quick covers.
