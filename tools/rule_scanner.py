@@ -561,7 +561,7 @@ INVERSE_OF = {"NVDD": ("NVDA", 1), "METD": ("META", 1), "ORCS": ("ORCL", 1), "MS
 SHORT_MIN, SHORT_MAX = 0.005, 0.02      # direct shorts: 0.5% MIN, 2% MAX of the account (2x funds count double)
 
 
-def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t):
+def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t, vol_fade2=False):
     """An add to a HELD direct short (card "Shorts: the cycle", Kris 12/6). Returns (action, why) or None.
     Under MIN: back to MIN on a green day 2+ at rp 0.65+, no volume check. From MIN: one 0.5% step toward
     MAX on a day-3+ bounce with volume lower on each of the last three up days. Always bearish trend
@@ -578,10 +578,14 @@ def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t):
             return None
         usd, label, why = mn - expo, "TO MIN", f"under MIN ({expo / base_usd * 100:.1f}%), day {streak} bounce, rp {rp:.2f}"
     else:
-        if streak < 3 or not vol_fade3 or expo >= mx:
+        # Adds to a name already owned start on day 2 (Kris 12/6): half a step on day 2 with volume lighter than
+        # yesterday, a full step from day 3 with volume falling three days, so a 4-5 day bounce still has room.
+        ok = (streak == 2 and vol_fade2) or (streak >= 3 and vol_fade3)
+        if not ok or expo >= mx:
             return None
-        usd, label = min(mn, mx - expo), "toward MAX"
-        why = f"{expo / base_usd * 100:.1f}% of 2% MAX, day {streak} bounce, rp {rp:.2f}, vol falling 3 days"
+        usd, label = min(mn * (0.5 if streak == 2 else 1), mx - expo), "toward MAX"
+        why = (f"{expo / base_usd * 100:.1f}% of 2% MAX, day {streak} bounce, rp {rp:.2f}, "
+               f"vol {'lighter than yesterday' if streak == 2 else 'falling 3 days'}")
     sh = max(1, round(usd / (p * lev)))
     if expo + sh * p * lev > mx:
         return None                     # one whole share would go past MAX
@@ -608,10 +612,12 @@ def _inverse_add(u, fund_px, q, cb, base_usd, lev, und):
             return None
         usd, label, why = mn - expo, "TO MIN", f"under MIN ({expo / base_usd * 100:.1f}% exposure); {head}"
     else:
-        if u["streak"] < 3 or not u["vol_fade3"] or expo >= mx * 0.98:
+        ok = (u["streak"] == 2 and u.get("vol_fade2")) or (u["streak"] >= 3 and u["vol_fade3"])
+        if not ok or expo >= mx * 0.98:
             return None
-        usd, label = min(mn, mx - expo), "toward MAX"
-        why = f"{expo / base_usd * 100:.1f}% of 2% MAX; {head}, vol falling 3 days"
+        usd, label = min(mn * (0.5 if u["streak"] == 2 else 1), mx - expo), "toward MAX"
+        why = (f"{expo / base_usd * 100:.1f}% of 2% MAX; {head}, "
+               f"vol {'lighter than yesterday' if u['streak'] == 2 else 'falling 3 days'}")
     usd /= lev                          # dollars of the fund
     if usd < 10:
         return None
@@ -711,7 +717,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
         base = dict(ticker=t, px=p, day=day, rp=rp, trade=tr, trend=tn_l, rl=rl, rh=rh,
                     vol3="/".join(_fv(x) for x in vo[-3:]), avg=_fv(a20), streak=streak,
                     ivrv=ivrv.get(t), rtag=rtag, origin=origin(t, ss, pm, etf, held))
-        met[t] = dict(px=p, day=day, rp=rp, streak=streak, vol_fade3=vol_fade3, tr=tr, tn_s=tn_s, base=base)
+        met[t] = dict(px=p, day=day, rp=rp, streak=streak, vol_fade3=vol_fade3, vol_fade2=vol_fade2, tr=tr, tn_s=tn_s, base=base)
         side = sides(t, ss, pm, etf, watch)
         src = "; PM bench only" if bench_only(t, ss, pm, etf, watch) else ""
         if t in COINS:
@@ -769,7 +775,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                     out.append(dict(base, acct=a, action=f"COVER ALL {qa:g}", why=f"above Trend {tn_s:.2f}{tag}", exit=True))
                 elif tr and p > tr * (1 + tb):
                     out.append(dict(base, acct=a, action=f"COVER {max(1, math.ceil(qa / 2)):g}", why=f"above Trade {tr:.2f}{tag}", exit=True))
-                elif (add := _short_add(p, qa, acct.get(a, 0), rp, day, streak, vol_fade3, tr, tn_s, t)):
+                elif (add := _short_add(p, qa, acct.get(a, 0), rp, day, streak, vol_fade3, tr, tn_s, t, vol_fade2)):
                     # The short cycle (Kris 12/6): a held short is added back on the bounce, under-MIN names first.
                     out.append(dict(base, acct=a, action=add[0], why=add[1] + f"; stop {avg * (1 + STOP_SHORT):.2f}", entry=True))
                 elif pnl >= 3 or (rp is not None and rp <= 0.25) or (rl and p <= rl):

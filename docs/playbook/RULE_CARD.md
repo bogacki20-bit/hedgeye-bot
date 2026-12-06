@@ -83,6 +83,7 @@ Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `too
   - **Size by exposure:** a 2x ETF counts double toward the 0.5–2% band, so $100 short of a 2x ETF = 1% of exposure on a $20k account.
   - Check Fidelity's borrow first. If it's hard to borrow or carries a fee, skip it and go to the next choice.
 - **Last choice: a direct short** of the stock, in the Individual account only.
+- **Longs mirror it (Kris 12/6: "we should do the same for longs"):** an add to a long already owned can start on red day 2 of a selloff, low in the range (rp ≤ 0.35), half a step; a full step from day 3. A NEW long still waits for the 3-day selloff. A long selloff can also run 4-5 days: keep room for it.
 - **Whatever the instrument, every line, rp and bounce count is read on the underlying stock** (META for METD; Kris 11/14). Only the size and the trims are done in the ETF.
 - **Whole shares on direct shorts:** round each cover down to whole shares, but always cover at least 1 share. A 1-share short is covered in full at its first trigger.
 
@@ -118,7 +119,8 @@ The one case where a short is added on weakness, not on a bounce. All four must 
 ## Shorts: the cycle (Kris 12/6: "get better at recycling the shorts... keep building the positions")
 Every held short is worked as a loop: short the bounce, cover some on red, add back on the next bounce, building toward MAX. No short is left stranded under MIN.
 1. **Under MIN → back to MIN.** A held short that sits under the 0.5% MIN (after covers or a stop half) is topped back up to MIN on its next GREEN day 2+ of a bounce at rp ≥ 0.65. No volume check for this top-up. The trend must still be bearish, the name below Trade, and none of its stops fired on this bounce.
-2. **MIN → MAX.** From MIN, build in steps to the 2% MAX on day-3+ bounces at the top of the range, by the entry rules above (fading volume over the last three up days).
+2. **MIN → MAX.** From MIN, build in steps to the 2% MAX on bounces at the top of the range (rp ≥ 0.65). **Adds to a short already owned start on day 2 (Kris 12/6):** half a step on green day 2 with volume lighter than yesterday, a full step from day 3 with fading volume over the last three up days. A NEW short still waits for day 3+.
+   - **Street-fighter mode (Kris 12/6: "sometimes it bounces for 4 or 5 days"):** never spend the whole room to MAX on day 2. Add again on each further green day while the bounce runs and the range still has room, the biggest pieces nearest the top, always under MAX. (Desk's wording of his steer; he confirms.)
 3. **Cover on red.** 25 bp on red days down to MIN, as in the recycle rule; at rp ≤ 0.15, to MIN in one move.
 4. Stops are unchanged, and no add or top-up at rp ≤ 0.15 or within 2 days of earnings.
 - **Inverse funds run the same cycle (Kris 12/6: "we don't add to them... plenty of days we could have added to NVDD").** A held inverse fund (NVDD, METD, ORCS, PSQ, SH, SPDN, RWM, NFXS; 2x: SCO, DRIP, ERY, ZSL) is added to when its UNDERLYING gives the signal: under MIN, buy back to MIN on the underlying's green day 2+ at rp ≥ 0.65; from MIN, buy a 0.5% step toward the 2% MAX on the underlying's day-3+ bounce with fading volume. The underlying must be bearish on Trend and below Trade. Size is in dollars of the fund, by exposure (2x counts double). No add once the fund is 4% under its cost. Any account.
