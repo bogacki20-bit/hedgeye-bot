@@ -59,6 +59,16 @@ Registered: Sun 12/6/2026 12:10 ET, before any result (Kris: "does it make sense
 - **Measure:** total return per name over all its bearish days (sum of daily returns), share of bearish days spent short, return per day short. Win: the flat-and-restart version loses less (or makes more) in total than holding through, AND earns more per day short (otherwise the gain is only from being short less).
 - 2 tests. Running total 19.
 
+## H7. The short tests again WITH the Trade and Trend lines (refinement of H3 and H6)
+Registered: Sun 12/6/2026 12:20 ET, before any result (Kris: "are we testing on bearish trend names and under Trade? why don't you have the lines"). H3-H6 used Keith's BEARISH label only. The stored chart lines go back only a few weeks, but both can be rebuilt from daily prices:
+- **Trend cloud:** the MFR formula solved 11/2: middle of the 63-day high and low, plus and minus the middle times the 63-day stdev of daily log returns. Cloud top = the short's Trend line.
+- **Trade:** the 34-day EMA of the close, the stand-in that matched Keith's Trade within about 0.4% on 11/2-11/3. It is not the Vola line (no formula for that).
+- Lines are computed on the traded asset, known at the close of the day before the entry day.
+- **Variant a:** the H3 entry (BEARISH, green day 2+, rp 0.65+) AND the close below Trade AND below the cloud top. Exit as H3 (middle of the range or 10 sessions).
+- **Variant b:** the same entry with the card's stops: a close above Trade or 4% above entry takes half off; a close above the cloud top takes the rest off; what is left exits as in a.
+- **Variant c:** H6-A (flat at rp 0.15, restart at the top) with the same below-Trade entry and out in full on a close above Trade; compared with holding through every day that is BEARISH and below Trade.
+- Win: the pieces make money on average, study period and holdout. 3 tests. Running total 22.
+
 ---
 
 ## Results log
@@ -90,3 +100,12 @@ Bearish-trend days only, 27 names in the study period, 22 in the holdout.
 - **Reading:** going flat lost about a third of what holding lost, but most of that is simply being short less than half the time in a market that punished shorts. Per day short, A was a little better than holding (-0.10% against -0.14%) and B was no better. So "out at the low end, not at the middle" has weak support; "restarting at the top is an edge by itself" has none.
 - **Limits:** 2 tests, 19 in all; closes only; no "below Trade"; no stops; mostly a rising market.
 - **Status:** A weakly supported (total and per day, study and holdout same direction, small). Not a rule. Candidate for the live paper test next to the current "cover to MIN at rp 0.15" (the only difference is MIN against zero).
+
+### H7, first back-test, Sun 12/6/2026 (tools/study_h7.py; data/reviews/study_h7_2026-12-06.md)
+35 names. Trade = 34-day EMA stand-in, Trend = top of the rebuilt 63-day cloud. 77% of BEARISH name-days closed below Trade.
+- **a. The H3 entry, only below Trade and below the cloud top:** 258 pieces, won 64%, median +1.13%, average -0.30% (H3 without the lines: -0.83%); holdout 61, won 67%, -0.57%. Worst tenth -7.2% or worse (was -10%).
+- **b. With the card's stops:** 258 pieces, won 57%, average -0.07% (break-even); holdout 61, won 62%, -0.56%. Worst tenth -5.4%.
+- **c. Flat at rp 0.15 and restart at the top, below Trade only, against holding every bearish day below Trade:** study period +2.2% a name against -19.9% holding (+0.05% a day short against -0.12%), short 26% of the days, better in 22 of 24 names. Holdout: both about zero (11 of 21 names).
+- **Reading:** the lines matter: they cut the average loss on a short add from -0.83% to about break-even and trimmed the squeezes. Even so, a short add at the top of the range did not make money on average in this sample; it stopped losing. Holding a short through every bearish day lost steadily; being short only from the top of the range to the low end did not.
+- **Limits:** 3 tests, 22 in all. The Trade line is the EMA stand-in, not his Vola line. Closes only. Mostly a rising market. Holdout results are flat, not positive.
+- **Status:** "below Trade" filter and the card's stops supported (they do what they are for). H6-A with the lines supported in the study period, neutral in the holdout: candidate for the live paper test. Nothing changed on the card.
