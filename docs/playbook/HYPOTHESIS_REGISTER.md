@@ -166,3 +166,17 @@ Registered: Sun 12/6/2026 13:35 ET, before any result (Kris: "I wonder why that 
 - 81% of the over-$1,000 pieces were the 7th buy of the run or later: big positions are late adds, and the losing late adds are the ones bought higher than the name was first bought.
 - **Limits:** dollar totals are small either way; first in, first out decides which buy a sell is charged to; "above the first price" says nothing about where in the range the add was made.
 - **Status:** descriptive. Idea to register before testing: no add to a long above the run's first buy price unless it is low in that day's range, and a cap on the number of adds.
+
+## S5. Did the winners get bigger and then give it back?
+Registered: Sun 12/6/2026 13:50 ET, before any result (Kris: "they were probably what I was making the most on, then started to get bigger and then we got stopped out").
+- **Data:** long runs as in S4 (first buy when flat, to flat again), closed runs only, with daily closes between. For each day of the run: profit so far = cash from sells, minus cash paid, plus shares held at that day's close.
+- **Per run:** the most it was ever up (peak), what it finished at, the most dollars ever in it, and whether any add was made above the first price ("added up").
+- **Cuts, listed now:** (1) runs with adds above the first price against runs without; (2) runs whose peak was at least 3% of the most dollars in it ("was a winner"): how many finished below zero, and how much of the peak was kept; (3) the 20 runs that gave back the most dollars from the peak, by name, for him to recognise.
+- **Check period:** runs that ended from 10/1/2026 on.
+- **Limits known in advance:** closes only, so the peak is understated; runs with no price history or a split are left out (counted); open positions are not in it.
+
+### S5, first run, Sun 12/6/2026 (tools/study_s5_giveback.py; numbers in data/reviews/study_s5_giveback_2026-12-06.md, local only)
+- **His reading is half right.** The runs he added up into are where ALL the closed profit is, in both periods; runs with no add above the first price lost in both. So adding up is not the leak (S4's piece view was first-in-first-out accounting: the late, higher buys get charged with the pullback, the early buys with the gain).
+- **The give-back is the leak.** Summed over runs, the best point of each run was about six times what the runs finished with in the earlier period and about eleven times in the check period. About 30% of runs that were up 3% or more at some point finished below zero.
+- **Limits:** the sum of best points is not a profit anyone could have had (no one sells every top); closes only; closed runs only; adding up and winning go together by nature (a name has to rise for an add to be above the first price).
+- **Status:** descriptive. The idea it raises, to register before any test: a profit-protection exit for longs (once a run is up a set amount, leave when a set share of the best point is given back).
