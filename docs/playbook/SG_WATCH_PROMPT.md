@@ -39,6 +39,7 @@ TRACE redraws every 10 minutes, so read just after it does.
    - From 11:00 AM, Charm lens: the drift at the current price (blue = UP, red = DOWN, neither = NONE). From 2:00 PM also the level where blue below meets red above (the likely closing pin). A line with red below and blue above is a test level, not a pin.
    - At the :02 read each hour, redo THE MAP on the strike plot (0DTE GEX on, latest time) and note if test or balance moved.
 2. HIRO tab, S&P 500. Read the page text: Current Price, Current HIRO, 30 Day HIRO Range. Then judge the line over the last 30 minutes from a screenshot: UP, DOWN or FLAT. Rising = dealers must buy; falling = dealers must sell. Say whether it AGREES with the drift or FIGHTS it (blank before 11:00).
+2b. TWO MORE HIRO LINES, every read (Kris 12/6): on the same HIRO chart also read the "S&P Equities" line (the flow in the S&P's member stocks, apart from the index options) and the Nasdaq view (NDX or QQQ, whichever the page offers): the value and UP, DOWN or FLAT over the last 30 minutes, the same way as line 2. Write them as extra columns on the same row of the read file (sp_equities_hiro, sp_equities_dir, ndx_hiro, ndx_dir); leave a cell blank if the page will not show it and say so once. Put the HIRO tab back on S&P 500 after.
 3. HIRO tab, Alerts: any NEW alert since your last read for a watchlist ticker (flow alert, Call Wall or Put Wall breached or within 1%).
 4. Append ONE line to data/sg_watch/watch_<YYYY-MM-DD>.csv (create the folder and file if missing; header on the first line):
    time,spx,vs_vol_trigger,stability,gamma_zone,floor_below,ceiling_above,hiro,hiro_30m,charm_pin,alerts,test_below,balance,test_above,drift,hiro_vs_map,vix
@@ -50,6 +51,7 @@ THE NAMES READ (every 30 minutes, with the :22 and :52 reads, so it is ready for
 HIRO covers about 400 names, sector ETFs included (Kris 11/21). It does not cover every name in the book, so use the covered list you built at 9:20.
 1. Read these, in this order, and stop after 12 names so the next S&P read is never late: the sector and bond ETFs in the book first, then the stocks behind the book's inverse-fund shorts, then any name the desk has said it is about to trade.
 2. For each: in the HIRO tab, search the ticker, wait for the chart, and read Current HIRO, 30 Day HIRO Range, and the line over the last 30 minutes (UP, DOWN or FLAT). Read every line on the stock or ETF itself.
+2b. Store every name read as its own ROW (Kris 12/6), not only in the chat: data/sg_watch/names_<YYYY-MM-DD>.csv with time, ticker, hiro, range_low, range_high, direction. One row per name per pass, appended, never overwritten.
 3. When you are done, put the HIRO tab back on S&P 500.
 4. Put the result in the "alerts" field of the next watch line, short: "<TICKER> DOWN; <TICKER> FLAT after UP".
 
