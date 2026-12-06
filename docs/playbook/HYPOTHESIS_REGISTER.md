@@ -109,3 +109,19 @@ Bearish-trend days only, 27 names in the study period, 22 in the holdout.
 - **Reading:** the lines matter: they cut the average loss on a short add from -0.83% to about break-even and trimmed the squeezes. Even so, a short add at the top of the range did not make money on average in this sample; it stopped losing. Holding a short through every bearish day lost steadily; being short only from the top of the range to the low end did not.
 - **Limits:** 3 tests, 22 in all. The Trade line is the EMA stand-in, not his Vola line. Closes only. Mostly a rising market. Holdout results are flat, not positive.
 - **Status:** "below Trade" filter and the card's stops supported (they do what they are for). H6-A with the lines supported in the study period, neutral in the holdout: candidate for the live paper test. Nothing changed on the card.
+
+---
+
+## S1. Where the money has actually come from: a study of Kris's own fills
+Registered: Sun 12/6/2026 12:55 ET, before any result (Kris: "there has to be a way that we can run a study to find out the best way to make money"). This is not a rule test. It measures what his real entries and exits did, cut a fixed number of ways decided here, so the next rule ideas come from evidence and not from one example.
+- **Data:** the fills table (every buy, add, trim, close, short, cover since 1/2/2026, with the range position and trend stamped at the fill where the bot had them) and daily closes.
+- **Measure for an entry (open, add; long or short):** the move in the trade's direction from the fill price to the close 5, 10 and 20 sessions later, and the same minus SPY's move in that direction (so a rising market does not flatter the longs). Shown as the plain average per fill and weighted by dollars.
+- **Measure for an exit (trim, close, cover):** what the name did over the next 5 and 10 sessions. For a long sell, a rise after it = sold early; for a short cover, a fall after it = covered early.
+- **The cuts, all listed now:** (1) side x action; (2) range position at the fill in six bands (below the low, 0-0.15, 0.15-0.35, 0.35-0.65, 0.65-0.85, 0.85 and up), by side; (3) trend at the fill (bullish, bearish, neutral), by side; (4) with the trend and at the right end of the range (long: bullish and rp under 0.35; short: bearish and rp over 0.65) against every other entry; (5) account; (6) exits by range position.
+- **Holdout:** fills from 10/1/2026 on, shown next to the earlier ones. A cut counts only if both periods point the same way.
+- **Limits known in advance:** about half the fills have no range stamp (mostly before July); many cells = some will look good by luck; fills in the last 20 sessions have no 20-day result; it says what worked for him in this market, not what will.
+
+### S1, first run, Sun 12/6/2026 (tools/study_s1_fills.py; numbers in data/reviews/study_s1_fills_2026-12-06.md, local only because they are his fills)
+- **Correction made after the first run, before reading any cut:** averages were wrecked by split-distorted prices (5-day "returns" of +28%). Fills whose price is more than 10% from that day's close are now left out (109 ticker-days) and the median is shown next to the average. No cut was added or dropped.
+- **Reading:** no cut of the entry (range band, trend, with-the-card or not, account) separated good entries from bad ones in BOTH periods. Long entries ran about level with SPY to 9/30 and ahead of it from 10/1. Short entries were ahead over 5 to 10 sessions and the gain was gone by 20 in both periods. Long sells at the top of the range were good sells to 9/30 and not after.
+- **Status:** descriptive only, nothing for the card. Next cuts to register before running: closed-lot profit by holding time and by position size; the same study on names split by source list.
