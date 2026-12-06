@@ -59,6 +59,7 @@ BUF = 0.02
 STOP_LONG = 0.05        # card: -5% from cost = close
 STOP_SHORT = 0.04       # card: 4% against = cover half
 WARN = 0.03             # early warning only, not a card rule (Kris 11/21)
+LEVERED_2X = {"ADBG"}     # 2x long funds held short: exposure counts double (card: size by exposure)
 INVERSE_1X = {"NVDD", "METD", "ORCS", "PSQ", "SH", "RWM", "MSFD", "TSLQ", "SKYD"}
 
 
@@ -552,6 +553,36 @@ def is_etf(t: str) -> bool:
         return False
 
 
+SHORT_MIN, SHORT_MAX = 0.005, 0.02      # direct shorts: 0.5% MIN, 2% MAX of the account (2x funds count double)
+
+
+def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t):
+    """An add to a HELD direct short (card "Shorts: the cycle", Kris 12/6). Returns (action, why) or None.
+    Under MIN: back to MIN on a green day 2+ at rp 0.65+, no volume check. From MIN: one 0.5% step toward
+    MAX on a day-3+ bounce with volume lower on each of the last three up days. Always bearish trend
+    (under the cloud top) and below Trade. The caller has already ruled out a fired stop."""
+    if not base_usd or rp is None or not tr or not tn_s:
+        return None
+    if not (day > 0 and rp >= 0.65 and p < tr and p < tn_s):
+        return None
+    lev = 2 if t in LEVERED_2X else 1
+    expo = qa * p * lev
+    mn, mx = SHORT_MIN * base_usd, SHORT_MAX * base_usd
+    if expo < mn * 0.95:
+        if streak < 2:
+            return None
+        usd, label, why = mn - expo, "TO MIN", f"under MIN ({expo / base_usd * 100:.1f}%), day {streak} bounce, rp {rp:.2f}"
+    else:
+        if streak < 3 or not vol_fade3 or expo >= mx:
+            return None
+        usd, label = min(mn, mx - expo), "toward MAX"
+        why = f"{expo / base_usd * 100:.1f}% of 2% MAX, day {streak} bounce, rp {rp:.2f}, vol falling 3 days"
+    sh = max(1, round(usd / (p * lev)))
+    if expo + sh * p * lev > mx:
+        return None                     # one whole share would go past MAX
+    return f"ADD SHORT {sh:g} sh (~${sh * p:.0f}) {label}", why
+
+
 def scan(now: dt.datetime | None = None) -> list[dict]:
     import db_pg
     import yfinance as yf
@@ -677,7 +708,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                     stopped = True
                 elif against >= WARN:
                     out.append(dict(base, acct=a, action="WATCH", why=f"{against * 100:.1f}% against (entry {avg_c:.2f}); "
-                                    f"cover half at {lvl:.2f}, no adds"))
+                                    f"cover half at {lvl:.2f}"))
             if stopped:
                 continue
             if q > 0:
@@ -699,6 +730,9 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                     out.append(dict(base, acct=a, action=f"COVER ALL {qa:g}", why=f"above Trend {tn_s:.2f}{tag}", exit=True))
                 elif tr and p > tr * (1 + tb):
                     out.append(dict(base, acct=a, action=f"COVER {max(1, math.ceil(qa / 2)):g}", why=f"above Trade {tr:.2f}{tag}", exit=True))
+                elif (add := _short_add(p, qa, acct.get(a, 0), rp, day, streak, vol_fade3, tr, tn_s, t)):
+                    # The short cycle (Kris 12/6): a held short is added back on the bounce, under-MIN names first.
+                    out.append(dict(base, acct=a, action=add[0], why=add[1] + f"; stop {avg * (1 + STOP_SHORT):.2f}", entry=True))
                 elif pnl >= 3 or (rp is not None and rp <= 0.25) or (rl and p <= rl):
                     n = qa if qa < 2 else third
                     out.append(dict(base, acct=a, action=f"COVER {n:g}", why=f"+{pnl:.0f}% / rp {rp if rp is None else round(rp, 2)}"))

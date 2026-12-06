@@ -115,6 +115,14 @@ The one case where a short is added on weakness, not on a bounce. All four must 
 - **Never short the bottom of the range:** no new shorts or adds at rp ≤ 0.15.
 - Re-short on the next day-3+ bounce at the top of the range.
 
+## Shorts: the cycle (Kris 12/6: "get better at recycling the shorts... keep building the positions")
+Every held short is worked as a loop: short the bounce, cover some on red, add back on the next bounce, building toward MAX. No short is left stranded under MIN.
+1. **Under MIN → back to MIN.** A held short that sits under the 0.5% MIN (after covers or a stop half) is topped back up to MIN on its next GREEN day 2+ of a bounce at rp ≥ 0.65. No volume check for this top-up. The trend must still be bearish, the name below Trade, and none of its stops fired on this bounce.
+2. **MIN → MAX.** From MIN, build in steps to the 2% MAX on day-3+ bounces at the top of the range, by the entry rules above (fading volume over the last three up days).
+3. **Cover on red.** 25 bp on red days down to MIN, as in the recycle rule; at rp ≤ 0.15, to MIN in one move.
+4. Stops are unchanged, and no add or top-up at rp ≤ 0.15 or within 2 days of earnings.
+- Every glance prints an **ADDS to held shorts** line: each held short with its size against MIN and MAX and the exact trigger for its next add, under-MIN names first.
+
 ## Shorts: exits
 1. **4% against you (price 4% above your short entry) → cover half,** even below Trade (Kris 11/14).
 2. Above TRADE → cover half.
