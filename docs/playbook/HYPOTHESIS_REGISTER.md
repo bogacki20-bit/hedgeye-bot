@@ -39,7 +39,7 @@ Registered: Sun 12/6/2026 10:05 ET, same time as H1 (the TLT example of 11/12-11
 Tests counted so far: H1 4 variants × 2 sides, H2 1 × 2 sides = 10.
 
 ## H3, H4, H5. The three rules that went on the card 12/6 before "study first"
-Registered: Sun 12/6/2026 11:20 ET, before any result was looked at (Kris: "Yes, test them"). They stay on the card while tested; Kris rules on the numbers.
+Registered: Sun 12/6/2026 about 12:00 ET, before any result was looked at (Kris: "Yes, test them"). They stay on the card while tested; Kris rules on the numbers.
 
 Shared set-up, same as H1/H2: Keith's daily Risk Range and trend, daily closes and volume (prices_daily), the same names, holdout = entries on or after 7/1/2026. rp = where the close sits in that day's range. A green day = close above the day before; "day N" = the Nth green close in a row (red for longs). **Exit of every piece, same as H2 so the tests compare:** the first close at the middle of the range or past it (short: rp ≤ 0.5; long: rp ≥ 0.5) or after 10 sessions. One open piece per name per test. **Baselines:** short any BEARISH name on any day and hold 7 sessions; buy any BULLISH name and hold 7 sessions.
 **Not modelled:** "below Trade" and "above Trend" (no history of his chart lines; Keith's trend label stands in), MIN and MAX sizes, the 25 bp covers, earnings dates, intraday prices, costs. Volume only for names that trade as themselves or through the fund named in H1.
@@ -49,6 +49,15 @@ Shared set-up, same as H1/H2: Keith's daily Risk Range and trend, daily closes a
 - **H5. Inverse funds.** Trigger read on the underlying exactly as H3 (BEARISH, green day 2+, rp ≥ 0.65); the piece is BOUGHT in the fund at the fund's close and sold at the fund's close on the exit day. Pairs: SPX→SH, COMPQ→PSQ, RUT→RWM, NVDA→NVDD, META→METD, MSFT→MSFD, ORCL→ORCS, WTIC→SCO (2x), SILVER→ZSL (2x), XLE→ERY (2x). Reported next to the same pieces taken as a direct short of the underlying fund or stock. Win: the fund pieces make money and track the direct short (2x funds at about twice). One variant.
 
 Tests added: H3 2, H4 4, H5 1 = 7. Running total 17.
+
+## H6. Shorts: go flat at the low and start again at the top, against holding through
+Registered: Sun 12/6/2026 12:10 ET, before any result (Kris: "does it make sense to close shorts out completely and wait for the top of the range to start a new position?").
+- Same data, names and holdout as H3. Counted only on days Keith's trend on the name is BEARISH. Daily close-to-close returns of the traded asset; a gap of more than 5 days in the row ends any open short.
+- **Hold through (the comparison):** short every bearish day.
+- **Variant A:** flat until bearish, green day 2+, rp 0.65 or higher (the H3 entry); then short until the first close at rp 0.15 or lower, or the trend stops being bearish; then flat again.
+- **Variant B:** the same entry, out at the middle of the range (rp 0.5 or lower).
+- **Measure:** total return per name over all its bearish days (sum of daily returns), share of bearish days spent short, return per day short. Win: the flat-and-restart version loses less (or makes more) in total than holding through, AND earns more per day short (otherwise the gain is only from being short less).
+- 2 tests. Running total 19.
 
 ---
 
@@ -72,3 +81,12 @@ Tests added: H3 2, H4 4, H5 1 = 7. Running total 17.
 - **H5 inverse funds: the fund tracks the short.** 1x funds 137 pieces, fund -0.76% against -0.85% for the same pieces short; 2x funds 46 pieces, +0.80% against +0.22% (about 2x). No hidden cost over holds this short. So the inverse-fund rule is exactly as good or bad as the short rule it copies. ERY not tested (no prices loaded).
 - **Limits:** 7 tests here, 17 in all. The exit is the study's (middle of the range), not the card's (25 bp covers on red, rp 0.15, Trade and Trend stops). "Below Trade" is not modelled: the card only adds below Trade, and that filter may be what removes the squeezes. Closes only. Mostly a rising market.
 - **Status:** H4 (day 2 in place of day 3) and H5 (funds = shorts) are not contradicted: neither change made things worse than the rule it replaced. H3 is NOT supported as modelled: adding to shorts at the top of the range on a bounce lost money on average, old rule and new alike. Refinement to register before testing: H3 with a "below Trade" stand-in and the card's own exits. Kris to rule.
+
+### H6, first back-test, Sun 12/6/2026 (tools/study_h6.py; data/reviews/study_h6_2026-12-06.md)
+Bearish-trend days only, 27 names in the study period, 22 in the holdout.
+- **Hold through:** -28.5% a name over the study period (-0.138% a day short); holdout -0.4% a name.
+- **A, flat at rp 0.15 and restart at the top:** -9.6% a name, short 45% of the bearish days, -0.103% a day short; lost less than holding in 24 of 27 names. Holdout +0.2% a name against -0.4% (12 of 22 names).
+- **B, flat at the middle:** -9.4% a name, short 33% of the days, -0.137% a day short (the same as holding); holdout -2.3% a name, worse than holding.
+- **Reading:** going flat lost about a third of what holding lost, but most of that is simply being short less than half the time in a market that punished shorts. Per day short, A was a little better than holding (-0.10% against -0.14%) and B was no better. So "out at the low end, not at the middle" has weak support; "restarting at the top is an edge by itself" has none.
+- **Limits:** 2 tests, 19 in all; closes only; no "below Trade"; no stops; mostly a rising market.
+- **Status:** A weakly supported (total and per day, study and holdout same direction, small). Not a rule. Candidate for the live paper test next to the current "cover to MIN at rp 0.15" (the only difference is MIN against zero).
