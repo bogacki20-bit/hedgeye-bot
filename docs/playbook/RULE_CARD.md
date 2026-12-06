@@ -5,6 +5,8 @@ This is the source of truth for every desk call. It is built on Keith's *Master 
 Previous version: `archive/RULE_CARD_before_2026-11-14.md`.
 Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `tools/range_structure.py`, `tools/level_lines.py`.
 
+**How a rule gets on this card (Kris 12/6): study first.** A new rule idea is written in `docs/playbook/HYPOTHESIS_REGISTER.md` before it is tested, back-tested on old data with part of the history held back, then run live on paper with rows written at the time, refined, and only then ruled on by Kris and added here. "So we don't shoot ourselves in the foot."
+
 **The core idea (Kris 11/14):** recycle capital fast, like Keith's Real-Time Alerts. He books some on a long the next green day (COST +1.2%, LMT +1.4%). He covers some on a short 1–2 days after entry, at a 1–6% gain. He cuts shorts that go against him (ARES, FSK, CHTR) before any Trend break. We never ride a long to the top of its range or a short to the bottom.
 
 ## Lines
@@ -123,11 +125,7 @@ Every held short is worked as a loop: short the bounce, cover some on red, add b
    - Never spend the whole room to MAX on day 2: a bounce can run 4 or 5 days.
 3. **Cover on red.** 25 bp on red days down to MIN, as in the recycle rule; at rp ≤ 0.15, to MIN in one move.
 4. Stops are unchanged, and no add or top-up at rp ≤ 0.15 or within 2 days of earnings.
-- **Street-fighter mode, longs and shorts (Kris 12/6): when a move keeps running against a position, reduce some to preserve capital and come back at a better entry.**
-  - **No fixed day count: read the structure of the range** ("I don't think there is a set-in-stone time frame"). The clue is Keith's range itself: for a short, range lows and tops stepping UP day after day while the bounce runs; for a long, range tops and lows stepping DOWN while the selloff runs. Day 4 of the run is the working marker for the desk to raise it; the range structure decides.
-  - **Size:** take half off, never below the class MIN. Short = cover half; long = sell half.
-  - **Coming back:** by the normal add rules (day 2 half step, day 3 full step, top of the range for shorts, low in the range for longs), and again watching the range: re-add when its steps stop going against the position.
-  - It is a choice to step aside, not a stop: the 4% and −5% stops and the Trade and Trend lines still act on their own.
+- **Street-fighter mode is a STUDY, not a rule (Kris 12/6, after the back-test).** The idea: reduce half when Keith's range steps against the position, add back when it turns; and add at the extreme (below the range low for a bullish long). It is H1 and H2 in `docs/playbook/HYPOTHESIS_REGISTER.md`. First back-test (data/reviews/study_h1_h2_2026-12-06.md): the reduce half did not pay; the add at the extreme did for longs. Paper rows go in data/stalk/street_fighter_study.csv at the time. Nothing from it goes on an action list until Kris rules.
 - **Inverse funds run the same cycle (Kris 12/6: "we don't add to them... plenty of days we could have added to NVDD").** A held inverse fund (NVDD, METD, ORCS, PSQ, SH, SPDN, RWM, NFXS; 2x: SCO, DRIP, ERY, ZSL) is added to when its UNDERLYING gives the signal: under MIN, buy back to MIN on the underlying's green day 2+ at rp ≥ 0.65; from MIN, buy a 0.5% step toward the 2% MAX on the underlying's day-3+ bounce with fading volume. The underlying must be bearish on Trend and below Trade. Size is in dollars of the fund, by exposure (2x counts double). No add once the fund is 4% under its cost. Any account.
 - Every glance prints an **ADDS to held shorts** line: each held short with its size against MIN and MAX and the exact trigger for its next add, under-MIN names first.
 
