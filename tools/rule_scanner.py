@@ -585,7 +585,7 @@ def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t):
     sh = max(1, round(usd / (p * lev)))
     if expo + sh * p * lev > mx:
         return None                     # one whole share would go past MAX
-    return f"ADD SHORT {sh:g} sh (~${sh * p:.0f}) {label}", why
+    return f"SHORT {sh:g} sh", f"add {label} (~${sh * p:.0f}); " + why
 
 
 def _inverse_add(u, fund_px, q, cb, base_usd, lev, und):
@@ -616,7 +616,7 @@ def _inverse_add(u, fund_px, q, cb, base_usd, lev, und):
     if usd < 10:
         return None
     stop = f"; stop {avg_c * (1 - STOP_SHORT):.2f} on the fund" if avg_c else ""
-    return f"BUY ~${usd:.0f} {label} (inverse {und}{', 2x' if lev == 2 else ''})", why + stop
+    return f"BUY ~${usd:.0f}", f"add {label}; " + why + stop     # plain verb, dollars, ticker (Kris 12/6)
 
 
 def scan(now: dt.datetime | None = None) -> list[dict]:
