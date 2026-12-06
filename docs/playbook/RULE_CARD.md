@@ -45,7 +45,7 @@ Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `too
 - **Everything is incremental: longs and shorts both (Kris 11/14; Keith says it repeatedly).** Never open at full size. **A new position opens AT the class MIN in one buy** (audit 11/14), then builds over several days.
   - Steps are 50–150 bp: bigger near the range low, smaller near the top.
   - **Adds against cost are allowed (Kris 12/4, replaces "never add to a position that's going against you"):** building toward MAX at a better price than the first fill is fine. Every add still has to pass the entry rules (longs: red day, low in the range, 3+ day selloff; shorts: day 3+ green bounce, high in the range) and stay under the class MAX.
-  - **The max-drawdown stops stay (Kris 12/4):** long −5% from cost = close; short 4% against = cover half. No add once a stop has fired. The stop is read off the average cost Fidelity shows after the adds (to be confirmed by Kris).
+  - **The max-drawdown stops stay (Kris 12/4):** long −5% from cost = close; short 4% against = cover half. No add once a stop has fired. The stop is read off the average cost Fidelity shows after the adds.
 - One ticker, one account. Splits that already exist (TLT, BNDD 11/12) are managed by the same lines; flag a split only on a NEW buy.
 
 ## Longs: when to buy
@@ -121,6 +121,7 @@ Every held short is worked as a loop: short the bounce, cover some on red, add b
 2. **MIN → MAX.** From MIN, build in steps to the 2% MAX on day-3+ bounces at the top of the range, by the entry rules above (fading volume over the last three up days).
 3. **Cover on red.** 25 bp on red days down to MIN, as in the recycle rule; at rp ≤ 0.15, to MIN in one move.
 4. Stops are unchanged, and no add or top-up at rp ≤ 0.15 or within 2 days of earnings.
+- **Inverse funds run the same cycle (Kris 12/6: "we don't add to them... plenty of days we could have added to NVDD").** A held inverse fund (NVDD, METD, ORCS, PSQ, SH, SPDN, RWM, NFXS; 2x: SCO, DRIP, ERY, ZSL) is added to when its UNDERLYING gives the signal: under MIN, buy back to MIN on the underlying's green day 2+ at rp ≥ 0.65; from MIN, buy a 0.5% step toward the 2% MAX on the underlying's day-3+ bounce with fading volume. The underlying must be bearish on Trend and below Trade. Size is in dollars of the fund, by exposure (2x counts double). No add once the fund is 4% under its cost. Any account.
 - Every glance prints an **ADDS to held shorts** line: each held short with its size against MIN and MAX and the exact trigger for its next add, under-MIN names first.
 
 ## Shorts: exits

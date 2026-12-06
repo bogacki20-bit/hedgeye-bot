@@ -21,7 +21,7 @@ For each line, check:
 4. Exit and recycle rules:
    - Trims: 25 bp at rp 0.65+ or 0.5%+ above cost; 50 bp with a lower high; 100 bp at rp 0.85+ or above the top; green day; one per name per day; never below MIN.
    - Covers: red day, 25 bp, down to MIN; at rp <= 0.15 or below the bottom, cover to MIN in one move.
-   - Short cycle (Kris 12/6): a held short under MIN is topped back to MIN on a green day 2+ at rp >= 0.65, no volume check (bearish trend, below Trade, no stop fired). From MIN to MAX the adds need day 3+ and fading volume over the last three up days. Every list must carry an "ADDS to held shorts" line.
+   - Short cycle (Kris 12/6): a held short under MIN is topped back to MIN on a green day 2+ at rp >= 0.65, no volume check (bearish trend, below Trade, no stop fired). From MIN to MAX the adds need day 3+ and fading volume over the last three up days. Every list must carry an "ADDS to held shorts" line. Held inverse funds (1x and 2x) get the same adds, read on the underlying and sized in fund dollars by exposure; no add once the fund is 4% under cost.
    - Stops: -5% long; Trade -> MIN, or close if it's a new position still at its opening MIN; Trend -> out; short 4% against -> half; above Trade -> half; above Trend -> all; 1-share shorts covered in full.
    - Breaks are called at 3:45, with the 2% buffer on Vola/EMA and none on the cloud. A cloud break 1%+ through after 2 PM can go early.
 5. Lines: Trade = Vola2vola; Trend = the yellow cloud (bottom edge for longs, top edge for shorts). Keith's level wins only if it's 7 days old or less. A range edge is never a line.

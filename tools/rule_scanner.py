@@ -553,6 +553,11 @@ def is_etf(t: str) -> bool:
         return False
 
 
+# Inverse funds held long as shorts -> (the name every line, rp and bounce count is read on, leverage).
+# Card: "whatever the instrument, every line, rp and bounce count is read on the underlying"; 2x counts double.
+INVERSE_OF = {"NVDD": ("NVDA", 1), "METD": ("META", 1), "ORCS": ("ORCL", 1), "MSFD": ("MSFT", 1),
+              "NFXS": ("NFLX", 1), "PSQ": ("QQQ", 1), "SH": ("SPY", 1), "SPDN": ("SPY", 1), "RWM": ("IWM", 1),
+              "SCO": ("USO", 2), "DRIP": ("XOP", 2), "ERY": ("XLE", 2), "ZSL": ("SLV", 2)}
 SHORT_MIN, SHORT_MAX = 0.005, 0.02      # direct shorts: 0.5% MIN, 2% MAX of the account (2x funds count double)
 
 
@@ -583,6 +588,37 @@ def _short_add(p, qa, base_usd, rp, day, streak, vol_fade3, tr, tn_s, t):
     return f"ADD SHORT {sh:g} sh (~${sh * p:.0f}) {label}", why
 
 
+def _inverse_add(u, fund_px, q, cb, base_usd, lev, und):
+    """An add to a HELD inverse fund (Kris 12/6: "we don't add to them... plenty of days we could have added to
+    NVDD"). Same cycle as a direct short, read on the underlying `u` (its metrics from the main loop): under MIN ->
+    back to MIN on the underlying's green day 2+ at rp 0.65+; from MIN -> one 0.5% step toward MAX on its day-3+
+    bounce with volume falling three days. Sized in dollars of the fund by exposure. Returns (action, why) or None."""
+    if not u or not base_usd or u["rp"] is None or not u["tr"] or not u["tn_s"] or q <= 0:
+        return None
+    if not (u["day"] > 0 and u["rp"] >= 0.65 and u["px"] < u["tr"] and u["px"] < u["tn_s"]):
+        return None
+    avg_c = cb / q if cb else None
+    if avg_c and fund_px / avg_c - 1 <= -STOP_SHORT:
+        return None                     # the fund's 4% stop has fired: no add
+    expo = q * fund_px * lev
+    mn, mx = SHORT_MIN * base_usd, SHORT_MAX * base_usd
+    head = f"{und} day {u['streak']} bounce, rp {u['rp']:.2f}, below Trade {u['tr']:.2f}"
+    if expo < mn * 0.95:
+        if u["streak"] < 2:
+            return None
+        usd, label, why = mn - expo, "TO MIN", f"under MIN ({expo / base_usd * 100:.1f}% exposure); {head}"
+    else:
+        if u["streak"] < 3 or not u["vol_fade3"] or expo >= mx * 0.98:
+            return None
+        usd, label = min(mn, mx - expo), "toward MAX"
+        why = f"{expo / base_usd * 100:.1f}% of 2% MAX; {head}, vol falling 3 days"
+    usd /= lev                          # dollars of the fund
+    if usd < 10:
+        return None
+    stop = f"; stop {avg_c * (1 - STOP_SHORT):.2f} on the fund" if avg_c else ""
+    return f"BUY ~${usd:.0f} {label} (inverse {und}{', 2x' if lev == 2 else ''})", why + stop
+
+
 def scan(now: dt.datetime | None = None) -> list[dict]:
     import db_pg
     import yfinance as yf
@@ -597,13 +633,14 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
         held.setdefault(s, []).append((a, q, cb))
     inv = ({t for t, _ in ss} | {t for t, b in pm.items() if b in LONG_PM + SHORT_PM + LONG_BENCH + SHORT_BENCH}
            | set(etf) | set(watch))
-    T = sorted(t for t in inv | set(held) if (t.isalpha() and len(t) <= 5) or t in MACRO)   # skips EL.PA, ETHUSD
+    need = {INVERSE_OF[s][0] for s in held if s in INVERSE_OF}        # underlyings of held inverse funds
+    T = sorted(t for t in inv | set(held) | need if (t.isalpha() and len(t) <= 5) or t in MACRO)   # skips EL.PA, ETHUSD
     rng = load_ranges(T)
     # A bench-only name with no fresh range can't produce a line (rp is unknown), and each extra name costs
     # about a second of lookups, so leave those out. They come in once the capture desk has a range for them.
     idx = index_ranges(T, rng)
     idx_px = index_prices(idx)
-    T = [t for t in T if t in held or t in rng or t in idx or not bench_only(t, ss, pm, etf, watch)]
+    T = [t for t in T if t in held or t in need or t in rng or t in idx or not bench_only(t, ss, pm, etf, watch)]
     with db_pg.get_conn() as c, c.cursor() as cur:
         # MFR implied vs realized vol (Kris 11/20): context on every line, never a gate
         cur.execute("""select distinct on (ticker) ticker, iv, rv from mfr_snapshots
@@ -620,6 +657,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
     fr = _vol_frac(now)
     closing = now.hour * 60 + now.minute >= 15 * 60 + 40
     out = []
+    met = {}
     for t in T:
         try:
             h = d[YF_KEY.get(t, t)].dropna()
@@ -673,6 +711,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
         base = dict(ticker=t, px=p, day=day, rp=rp, trade=tr, trend=tn_l, rl=rl, rh=rh,
                     vol3="/".join(_fv(x) for x in vo[-3:]), avg=_fv(a20), streak=streak,
                     ivrv=ivrv.get(t), rtag=rtag, origin=origin(t, ss, pm, etf, held))
+        met[t] = dict(px=p, day=day, rp=rp, streak=streak, vol_fade3=vol_fade3, tr=tr, tn_s=tn_s, base=base)
         side = sides(t, ss, pm, etf, watch)
         src = "; PM bench only" if bench_only(t, ss, pm, etf, watch) else ""
         if t in COINS:
@@ -763,8 +802,19 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                     continue
                 out.append(dict(base, acct=a, action=f"SHORT ~${0.006 * acct[a]:.0f}",
                                 why=f"day {streak} bounce, rp {rp:.2f}, vol falling 3 days; stop {tr:.2f}{src}", entry=True))
+    for f, rows in held.items():        # adds to held inverse funds, read on the underlying (Kris 12/6)
+        if f not in INVERSE_OF or f not in met:
+            continue
+        und, lev = INVERSE_OF[f]
+        u = met.get(und)
+        for a, q, cb in rows:
+            add = _inverse_add(u, met[f]["px"], q, cb, acct.get(a, 0), lev, und)
+            if add:
+                ub = u["base"]
+                out.append(dict(met[f]["base"], acct=a, action=add[0], why=add[1], entry=True, earn_t=und,
+                                rp=u["rp"], rtag=f"on {und}; {ub['rtag']}", vol3=ub["vol3"], avg=ub["avg"]))
     for o in out:
-        if (o.get("entry") or o.get("ready")) and earnings_soon(o["ticker"]):
+        if (o.get("entry") or o.get("ready")) and earnings_soon(o.get("earn_t", o["ticker"])):
             o["skip"] = "earnings within 2 days"
     return [o for o in out if not o.get("skip")]
 
