@@ -139,13 +139,16 @@ def unknown_share(t: dict, underlying: str = "ALL", read_at=None) -> tuple[float
 
 # ---------- database ----------
 
+PRINTS, TALLY = "sg_tape_prints", "sg_tape_tally"      # --full switches these to sg_tape_big / sg_tape_tally_full
+
+
 def latest_day(cur) -> dt.date | None:
-    cur.execute("SELECT max((read_at AT TIME ZONE 'America/New_York')::date) FROM sg_tape_prints")
+    cur.execute(f"SELECT max((read_at AT TIME ZONE 'America/New_York')::date) FROM {PRINTS}")
     return cur.fetchone()[0]
 
 
 def load_prints(cur, day: dt.date) -> list[dict]:
-    cur.execute("SELECT read_at, ts, sym, aggressor, side, is_put, expiry, premium FROM sg_tape_prints "
+    cur.execute(f"SELECT read_at, ts, sym, aggressor, side, is_put, expiry, premium FROM {PRINTS} "
                 "WHERE (read_at AT TIME ZONE 'America/New_York')::date = %s", (day,))
     cols = [c[0] for c in cur.description]
     return [dict(zip(cols, r)) for r in cur.fetchall()]
@@ -162,12 +165,12 @@ def commit(conn, cur, day: dt.date, t: dict) -> int:
     """Create the table if needed, then replace this day's rows only."""
     with open(MIGRATION, encoding="utf-8") as fh:
         cur.execute(fh.read())
-    cur.execute("DELETE FROM sg_tape_tally WHERE trade_date = %s", (day,))
+    cur.execute(f"DELETE FROM {TALLY} WHERE trade_date = %s", (day,))
     rows = [(r, day, u, b, cp, s, v[0], v[1], v[2], v[3]) for (r, u, b, cp, s), v in sorted(t.items())]
     from psycopg2.extras import execute_values
     execute_values(
         cur,
-        "INSERT INTO sg_tape_tally (read_at, trade_date, underlying, bucket, cp, side, premium, n_prints, "
+        f"INSERT INTO {TALLY} (read_at, trade_date, underlying, bucket, cp, side, premium, n_prints, "
         "at_quote_premium, at_quote_prints) VALUES %s "
         "ON CONFLICT (read_at, underlying, bucket, cp, side) DO UPDATE SET premium = EXCLUDED.premium, "
         "n_prints = EXCLUDED.n_prints, at_quote_premium = EXCLUDED.at_quote_premium, "
@@ -236,7 +239,12 @@ def _cli() -> int:
     ap.add_argument("--commit", action="store_true", help="store the tally in sg_tape_tally")
     ap.add_argument("--reads", action="store_true", help="also print one line per read time and name")
     ap.add_argument("--largest", action="store_true", help="show the Largest Daily Trades list with side where known")
+    ap.add_argument("--full", action="store_true",
+                    help="tally the whole tape above $100K (sg_tape_big, from tools/sg_tape_full) instead of the sample")
     a = ap.parse_args()
+    if a.full:
+        global PRINTS, TALLY
+        PRINTS, TALLY = "sg_tape_big", "sg_tape_tally_full"
     from db_pg import get_conn
     with get_conn() as conn, conn.cursor() as cur:
         day = dt.date.fromisoformat(a.day) if a.day else latest_day(cur)
@@ -251,13 +259,13 @@ def _cli() -> int:
         t = tally(prints)
         print(report(day, t, reads, a.reads))
         if a.largest:
-            cur.execute("SELECT sym, is_put, strike, expiry, premium, aggressor, side FROM sg_tape_prints "
+            cur.execute(f"SELECT sym, is_put, strike, expiry, premium, aggressor, side FROM {PRINTS} "
                         "WHERE (read_at AT TIME ZONE 'America/New_York')::date = %s", (day,))
             cols = [c[0] for c in cur.description]
             print("LARGEST DAILY TRADES (last read)")
             print("\n".join(largest_with_side(reads, [dict(zip(cols, r)) for r in cur.fetchall()])))
         if a.commit:
-            print(f"stored {commit(conn, cur, day, t)} rows in sg_tape_tally for {day}")
+            print(f"stored {commit(conn, cur, day, t)} rows in {TALLY} for {day}")
         else:
             print("(print only; add --commit to store)")
     return 0

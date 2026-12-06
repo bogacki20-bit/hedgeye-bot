@@ -20,6 +20,12 @@ Use my FIRST Chrome (the one signed in to SpotGamma). Use ONE tab of your own ti
    If that returns nothing or errors, the stored script is gone: read tools/sg_tape_capture.js once, paste it into the javascript tool, and click its green "SG TAPE SAVE" button. Tell me in one line that the stored script was missing.
 4. Run: railway run py -m tools.sg_tape --ingest-downloads
 5. Check it landed: the command's last line shows the read was loaded. Once an hour also run py -m tools.feed_health and look only at the "SpotGamma tape" lines. "SpotGamma tape (15-min reads)" always shows. "SpotGamma tape (intraday age)" shows only from 9:50 AM to 4:20 PM ET on weekdays, so outside those hours there is one line, not two. Every tape line shown must say ok.
+6. THE FULL TAPE (Kris 12/6: the grid read above is only the ~500 latest prints, 0.1% of the day's premium). Right after step 3, in the same tab, run: (0,eval)(localStorage.getItem('__sgtapefull'))
+   It answers "started", pages the tape's own feed for every trade of $100K premium or more since its last pull, and saves sg_tapefull_<date>_<time>.json to Downloads by itself (it leaves the tape page for a few seconds and comes back: that is expected). Wait about 30 seconds, then check: JSON.stringify(window.__sgTapeFull.status) must show done:true. If it shows an error, run it once more; "sign-in expired" means run it again, and if that fails too tell me in one line.
+   If the eval returns nothing, the stored script is gone: read tools/sg_tape_full.js once and paste it into the javascript tool.
+   Then load it: railway run py -m tools.sg_tape_full --ingest-downloads (its last lines show the day's coverage and any quarter hour with no trades stored).
+   A pull that was missed is NOT lost: the feed keeps history. Before the next pull set window.__sgTapeFullOpt = {from: <ms>, to: <ms>} for the missed window, run the eval, then set window.__sgTapeFullOpt = null.
+   After the 4:15 PM read: py -m tools.tape_tally --full --commit (premium by expiry, call/put and side for the day).
 Then start a background sleep timed to the next quarter hour (never more than 900 seconds) and end your turn. Use the machine clock (date +%H:%M) for timing, never your own count.
 
 WHAT YOU SAY
