@@ -69,7 +69,7 @@ Registered: Sun 12/6/2026 12:20 ET, before any result (Kris: "are we testing on 
 - **Variant c:** H6-A (flat at rp 0.15, restart at the top) with the same below-Trade entry and out in full on a close above Trade; compared with holding through every day that is BEARISH and below Trade.
 - Win: the pieces make money on average, study period and holdout. 3 tests. Running total 22.
 
-## H8, H9, H10. Ideas from the rule scorecard (evening shift, Mon 12/7/2026 05:15 ET; written down only, no test designed or run)
+## H8, H9, H10. Ideas from the rule scorecard (evening shift, Mon 12/7/2026 05:02 ET; written down only, no test designed or run)
 Source: `py -m tools.rule_scorecard --commit` on data/stalk/blocked_log.csv. Each rule below blocked trades that would have made money more often than not. Small samples, one market stretch, so these are ideas to study, not evidence.
 - **H8. New shorts from day 2 (not day 3+).** Blocked 9: helped 1, cost 8; would-be +14.2% after 1 session, +6.5% after 5. Same idea as the Keith rules study proposal P1 (11/30) and H4 for adds. Needs its own back-test for NEW shorts.
 - **H9. Drop "below Trade" for new shorts.** Blocked 3: helped 0, cost 3 (+4.0% / +7.3%). Ties to the 12/1 note that three of Keith's four shorts that day failed it.
