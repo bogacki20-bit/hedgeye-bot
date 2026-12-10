@@ -90,6 +90,18 @@ Nothing goes on the card or an action list from these until each is designed, te
 - **What it is not:** not a card rule, never on an action list, and no real order. The card has no index sleeve (talked through 11/21, not ruled).
 - **Status:** registered 12/10 12:36 ET. No back-test yet (the map is only stored since 11/23). First live paper day 12/10.
 
+## H12. The charm pin into the close (Kris 12/10/2026 evening: "are we able to see where the charm is going to pin price at around 1 pm... a short position of a 3x instrument on sp for a quick trade, would it have worked"; written down BEFORE any row; paper only)
+- **Idea:** late in the day SpotGamma's charm map sometimes shows a pin (a buy zone just below a sell zone, or the mirror). Price tends to drift to that level into the close. Trade toward the pin on paper.
+- **What 12/10 showed (one day, seen after the fact, so it does NOT count as a row):** at 1:00 PM there was no pin, only "drift down" (charm red everywhere from the 12:00 column on, stronger each column). The first pin read was the 2:30 column (about 7,030), then 7,035-7,040 on every column from 2:45. The S&P was 7,073 at 2:52 and closed 7,047, with the last 18 points coming in the final 8 minutes. Live hedging flow (HIRO) was rising the whole time, so flow did not confirm it.
+- **Paper rules, fixed before the first row (data/stalk/reflex_study.csv, level_type "charm pin", written at the time from the watcher's reads; late rows are BACKFILL and do not count):**
+  - Trigger: the watcher prints a charm pin on two columns in a row between 2:00 and 3:15 PM, the two reads within 10 points of each other, and the S&P is 20+ points away from it.
+  - Paper trade toward the pin: pin below price = paper-buy $500 of SPDN (1x inverse); pin above price = paper-buy $500 of SPY. In the same row also record what a 3x fund would have done (SPXU for down, SPXL for up) as a second result column. The card says no 3x products, so that column is information only.
+  - Exit at the 3:55 read, or earlier if the S&P touches the pin, or if the pin moves 15+ points against the trade.
+  - Record at entry: distance to the pin, charm strength at price, HIRO direction (agrees or fights), gamma sign, the VIX, the time.
+- **Also record on drift-only days (no pin by 3:15):** one line with the drift direction at 1:00 PM and the S&P change from 1:00 to the close, so the review can test "drift at 1 PM" on its own.
+- **What would count as support:** after about 30 pin days, the close lands within 10 points of the pin clearly more often than a level the same distance away, and the paper trade's average result is positive after a round-trip cost.
+- **Status:** registered 12/10 after the close. No back-test yet (charm columns are only in the watcher log since 11/23). Not a card rule, never on an action list, no real order.
+
 ### H1 and H2, first back-test, Sun 12/6/2026 (tools/study_h1_h2.py; full tables in data/reviews/study_h1_h2_2026-12-06.md)
 36 names, 4/2023 to 12/2026. Study period = to 6/30/2026; holdout = 7/1/2026 on.
 - **H1 longs (reduce half, add back on the turn): did not pay in any of the four variants.** Best case N=2/T1: 241 episodes, helped 46%, average -0.07%; holdout 25 episodes, helped 36%, -0.34%. Waiting for both ends of the range to turn (T2) was worse: -0.44% and -1.86%. The half usually came back at a HIGHER price than it was sold.
