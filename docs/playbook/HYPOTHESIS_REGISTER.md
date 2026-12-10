@@ -80,6 +80,16 @@ Nothing goes on the card or an action list from these until each is designed, te
 
 ## Results log
 
+## H11. The map day trade (Kris 12/10/2026 12:3x: "what's the paper play going to be, we need to have some moves to study"; written down BEFORE any row; paper only)
+- **Idea:** in negative gamma, SpotGamma's same-day map gives a "test" level and a "balance" level. When price reaches a test level, trade the outcome on paper: a hold with live flow turning up is a bounce to the balance; a break with live flow turning down runs to the next level.
+- **Paper rules, fixed before the first row (data/stalk/reflex_study.csv, level_type "map test", written at the time from the watcher's 10-minute reads; a late row is BACKFILL and does not count):**
+  - LONG branch: price has touched the test level (within 10 points) and then TWO watcher reads in a row are at or above it with HIRO UP on the second. Paper-buy $500 of SPY at that read. Target = the balance level. Stop = one read 10+ points under the test level. Out by 3:50 whatever happens.
+  - SHORT branch: one watcher read 5+ points under the test level with HIRO DOWN. Paper-buy $500 of SPDN at that read. Target 1 = 45 points lower, target 2 = the next large gamma strike. Stop = one read 15+ points back above the test level. Out by 3:50.
+  - One trade per branch per day. Record what charm, HIRO, stability, the VIX and Keith's range position said at entry.
+- **What would count as support:** after about 30 rows, the branch taken beats doing nothing (positive average result, more winners than losers) and beats the opposite branch. Split by: charm agreeing or not, HIRO agreeing or not, stability under 10 or not, S&P position in Keith's range.
+- **What it is not:** not a card rule, never on an action list, and no real order. The card has no index sleeve (talked through 11/21, not ruled).
+- **Status:** registered 12/10 12:36 ET. No back-test yet (the map is only stored since 11/23). First live paper day 12/10.
+
 ### H1 and H2, first back-test, Sun 12/6/2026 (tools/study_h1_h2.py; full tables in data/reviews/study_h1_h2_2026-12-06.md)
 36 names, 4/2023 to 12/2026. Study period = to 6/30/2026; holdout = 7/1/2026 on.
 - **H1 longs (reduce half, add back on the turn): did not pay in any of the four variants.** Best case N=2/T1: 241 episodes, helped 46%, average -0.07%; holdout 25 episodes, helped 36%, -0.34%. Waiting for both ends of the range to turn (T2) was worse: -0.44% and -1.86%. The half usually came back at a HIGHER price than it was sold.
