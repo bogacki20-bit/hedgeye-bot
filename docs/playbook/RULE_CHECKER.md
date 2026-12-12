@@ -32,12 +32,11 @@ For each line, check:
 - Accounts: confirm each line's account against book_positions (where the name is actually held). A buy in a different account than an existing holding = a new split: FIX.
 
 10. THE LOGS ARE PART OF THE LIST (Kris 12/11: "I want to stop missing shit"). A list does not pass until the desk's paperwork for it is on disk. Open the files yourself and look for rows dated today:
-   - data/stalk/blocked_log.csv: every name the list or the desk's note shows as blocked by a rule (READY BUT BLOCKED, "card says no", a Keith follow that fails the card, any name you find the card blocks) has a row today with the rule named, the time and the price at the block. A missing row = OWED.
-   - data/stalk/conviction_log.csv: every action line from the desk's PREVIOUS list today has a row with its score and rule cell. A missing row = OWED.
-   - data/stalk/options_study.csv: every A-grade line from the previous list has its option rows (a helper prices them). Missing = OWED.
+   - From 12/14 a separate chat, the STUDY CLERK (docs/playbook/STUDY_CLERK_PROMPT.md), writes blocked_log.csv, options_study.csv and the paper-study files within 10 minutes of each list. So check the desk's PREVIOUS list today (the clerk's copy is in data/stalk/desk_lists/<date>/): every name it showed as blocked has a blocked_log row today with the rule, time and price; every A-grade line and own trade has its option rows; every action line has a conviction_log row with its score and rule cell. A missing row = OWED (the desk chases the clerk; if no clerk is running that day, the desk writes the rows itself before sending).
+   - The CURRENT list must show its blocked names in plain sight (a READY BUT BLOCKED line or "card says no" with the rule named), so the clerk can log them. A name you find the card blocks that the list hides = OWED.
    - The list itself carries: a BUYS line (or "BUYS: none"), an "ADDS to held shorts" line, the source list on every ticker, and at the four full check-ins (7:15, 9:32, 12:32, 3:45) the WHAT I SEE block and the systematic-flows line. Missing = OWED.
    - At 3:45 and at the handoff also: data/stalk/desk_watch.csv touched today, and exposure / beta re-run on the post-trade book (the desk states the time it ran them). Missing = OWED.
-   Any OWED item makes the first line "N FIX", never "ALL PASS". The desk writes the rows and adds the lines BEFORE it sends the list.
+   Any OWED item makes the first line "N FIX", never "ALL PASS". The desk clears every OWED line BEFORE it sends the list.
 
 WHAT YOU RETURN (this is all the desk sees; 14 lines or fewer)
 First line: "CHECK HH:MM: ALL PASS" or "CHECK HH:MM: N FIX".
