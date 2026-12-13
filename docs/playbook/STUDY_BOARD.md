@@ -5,7 +5,7 @@ One line per study. The register (HYPOTHESIS_REGISTER.md) holds the design; this
 Path of every idea (Kris 12/6 and 12/13): write it down -> back-test on history -> live paper rows -> refine -> Kris rules -> the card -> execute. Nothing skips a step.
 
 ## STALLED OR AT RISK (as of Sun 12/13/2026)
-- H13, H14: registered 12/11, no back-test and no rows yet. Back-tests due this weekend.
+- H13, H14: first back-test run 12/13 on closes only; the parts that need range lines, the Position Monitor and Kris's own fills are NOT done.
 - H1, H7: back-tested 12/6, no live rows since. Need the clerk.
 - H12: a trigger was missed Fri 12/11 (15:03). Live rows: 0 pin, 1 drift.
 - Options (H15): 25 rows, most priced late. First clean day should be Mon 12/14 with the clerk.
@@ -22,8 +22,8 @@ Path of every idea (Kris 12/6 and 12/13): write it down -> back-test on history 
 | H8-H10 | Ideas from the rule scorecard | - | 0 | - | desk | written down only | design a test or drop (Kris) |
 | H11 | The map day trade (test / balance levels with hedging flow) | reflex_study.csv | 1 trade | 30 | clerk | live paper | keep logging; all vehicles in the note |
 | H12 | Charm drift at 1 PM and the afternoon pin | reflex_study.csv + data/sg_watch | 0 pin, 1 drift live; 14 sessions back-tested | 30 pin days | clerk | back-tested 12/13: no edge shown | log every day; test "close above the pin" and flow-agrees splits at 30 |
-| H13 | Signal Strength removals: exit by entry reason | street_fighter_study.csv | 0 | 30 | clerk | registered 12/11 | BACK-TEST this weekend; tag each held name's entry reason |
-| H14 | Signal Strength adds: buy on the add day or wait for the pullback | street_fighter_study.csv | 0 | 30 | clerk | registered 12/11 | BACK-TEST this weekend |
+| H13 | Signal Strength removals: exit by entry reason | street_fighter_study.csv | 0 | 30 | clerk | back-tested 12/13 (first cut): removed longs did NOT lag the names that stayed; long-stay removals kept falling | second cut with lines and Position Monitor; tag each held name's entry reason; live rows |
+| H14 | Signal Strength adds: buy on the add day or wait for the pullback | street_fighter_study.csv | 1 (PLTR 12/11) | 30 | clerk | back-tested 12/13 (first cut): longs no edge either way; shorts, add day beat waiting | second cut with the real card setup; live rows on every add |
 | H15 | Options on Keith's durations (T10, M30, 60-90 day, LT) + options-only portfolio | options_study.csv, options_portfolio.csv | 25 rows (2 T10, 2 M30, 2 LT, 13 older, 6 no market); 1 open portfolio line | 30 finished per arm | clerk + helper | live paper | COST T10 exit due by Wed 12/16; Friday marks |
 | H16 | Act on Keith's cut at once, or wait for the 3:45 break | conviction_log.csv | 1 day (12/11) | 20 events | desk | registered 12/13 | back-test on past Real-Time Alerts |
 | B1 | Which card rules help and which hurt | blocked_log.csv | 96 | month-end review | clerk | running | scorecard each evening; review at month end |
