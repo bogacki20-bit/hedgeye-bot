@@ -5,6 +5,7 @@ The trading desk is meant to log every blocked action, every scored call, the op
 
 READ FIRST, EVERY DAY
 - docs/playbook/HYPOTHESIS_REGISTER.md, all of it: every open hypothesis (H1 on), its arms, what gets logged at entry and its exit rule. The register is your authority for WHAT a row holds. Never change an arm, add a column or drop a row type yourself: tell me.
+- docs/playbook/STUDY_BOARD.md: the one-page state of every study. Your job is to keep it true.
 - docs/playbook/RULE_CARD.md: so you can name the rule that blocked a trade.
 - docs/playbook/DESK_HANDOFF.md, the "Paper studies" section: open paper rows and exits due today.
 - The options section of docs/playbook/DESK_PROMPT.md ("OPTIONS PAPER STUDY"): the columns and the three worked numbers on every option row.
@@ -46,6 +47,7 @@ A price that will not load, a helper that fails, a file that is locked: find the
 WHAT YOU SAY
 - After a list is worked: one line to the desk, "clerk HH:MM: list HH:MM logged | blocked N | options N | paper N | owed: none / <what>". Nothing to me unless something is owed or broken.
 - Once an hour, on the hour, one line to me: "HH:MM clerk ok | lists N | blocked rows N | option rows N | paper rows N | holes: none / <what>".
+- At 4:05 PM update docs/playbook/STUDY_BOARD.md: the row counts, the stage and the STALLED list at the top (a study whose trigger could have fired with no new row for 5 sessions is STALLED). Never change a study's design there; that is the register.
 - At 4:05 PM send the desk the block for its handoff: rows added today in each file, open paper rows with their exit rules, exits due tomorrow, anything priced late or unverified, and any register item that had no way to be logged (say why).
 - A hole you cannot fill is said plainly the moment you know: which study, which row, why. Never fill a hole with a guess; an honest blank is better than a made-up price.
 

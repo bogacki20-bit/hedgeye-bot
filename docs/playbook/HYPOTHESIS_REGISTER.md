@@ -245,3 +245,10 @@ Registered: Sun 12/6/2026 13:50 ET, before any result (Kris: "they were probably
 - **The registered trigger (two reads in a row 2:00-3:15 within 10 points, S&P 20+ away, trade toward the pin, held to the last read, not the 3:55 exit):** fired on 5 days: 11/24 0, 11/25 +14, 12/8 +5, 12/10 +30, 12/11 -15 points. Net +34 points over 5, about +0.1% a trade before costs, one day carrying it. **Too few to say anything.**
 - **A miss found:** by the registered rule a trigger fired Fri 12/11 at the 15:03 read (pin 7,104 on 14:24-15:03, S&P 7,078, 26 away). The desk wrote no pin row ("16-18 points away" was true only until 14:54). It would have lost about 15 points. Counted here as back-test only.
 - **Next refinement to test (ideas, not rules):** split by whether live hedging flow agrees, by gamma sign, by distance to the pin, and by whether the pin has held 4+ reads; test "close finishes above the pin" on its own; test a later exit (last 10 minutes). All need more days: 14 sessions cannot carry a split.
+
+## H16. Act on Keith's cut at once, or wait for the 3:45 break? (registered Sun 12/13/2026 10:45 ET from the 12/11 day review; written down BEFORE any test)
+- **Idea:** when Keith sells some or all of a name we hold (Real-Time Alert, Portfolio Solutions cut, ETF Pro removal), selling our matching part at once may beat waiting for the card's 3:45 break check.
+- **What 12/11 showed (one day, does not count):** XLU sold at 42.61 after his 10:44 cut closed 41.81 (-1.9%); AEP, cut the same hour, sold 123.34 and closed 121.17 (-1.8%).
+- **Test:** every past Keith sell alert on a name: the price at the alert, at 3:45 the same day, and at the close 1, 5 and 20 sessions later, long and short alerts apart, split by whether the name was also under its Trade line. Source: real-time alerts and ETF Pro change mails in the bot.
+- **What would count as support:** over 20+ events the price at the alert is better than the 3:45 price clearly more often than not, by more than the bid-ask.
+- **Status:** registered. Not tested. The card is unchanged ("Move how Keith moves" covers full exits only).
