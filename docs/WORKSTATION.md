@@ -156,3 +156,14 @@ RP/CAP/MOVES/TARGET/WRAP/QUAD/SS.
   note · SS image-OCR diff · within-layer timestamp ranking · stat-pack
   close-vs-intraday labels · Tier1Alpha vol-control capture · Railway
   dead-man's switch (PC-down alert) · scorecard items #17-23.
+
+## The five daily chats (added 2026-12-13)
+Each market day Kris starts five fresh chats from their prompt files in docs/playbook:
+| Chat | Prompt file | Job |
+|---|---|---|
+| Trading desk | DESK_PROMPT.md | action lists by the rule card; recommends only |
+| Capture desk | CAPTURE_DESK_PROMPT.md | every Hedgeye, SpotGamma, Tier 1 Alpha and TradingView item into the bot |
+| Tape reader | TAPE_DESK_PROMPT.md | SpotGamma options tape every 15 minutes |
+| SpotGamma watcher | SG_WATCH_PROMPT.md | TRACE and HIRO reads every 10 minutes |
+| Study clerk | STUDY_CLERK_PROMPT.md | every study row written at the time; keeps STUDY_BOARD.md |
+Studies: design in HYPOTHESIS_REGISTER.md, state in STUDY_BOARD.md. The rule checker (RULE_CHECKER.md) blocks a list with missing paperwork.
