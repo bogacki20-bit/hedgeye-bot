@@ -330,3 +330,14 @@ Kris 12/14: "are you taking into account us rotating the capital, I have done we
 - Skip filter, tested separately: adds that fight the analyst bucket, or chased (above the range, or up 3%+ on the add day).
 - Ranges: stored MFR ranges from 6/29/2026. For 10/2025 to 6/2026 there are none stored, so a stand-in is used there (position in the prior 10 sessions' closing high and low; trend = the computed cloud), and the stand-in is first run on the second half beside the real ranges to see how far it differs.
 - Kill line: B must beat A and R in total on both halves for longs, and on both periods for shorts, or the trade-around part is not adding anything.
+
+### H18 first back-test, 12/14/2026 (tools/study_h18_core.py, data/reviews/study_h18_2026-12-14.md). Totals in % of one unit.
+An arm was added after the first run and is marked as such: P = core, add one unit only when the name is 5% in favour of the last entry, no trims.
+- SHORTS, 122 names, stored ranges: A core held +652 | B core + trade around +2149 (+17.6% a name; 251 adds, 103 covers) | B+T +1530 | R recycle, no core +1978 | P +1656. B beats A and R in both periods (earlier +1647 against +517 and +1499; hold-out +502 against +136 and +479). The trade-around part helped on 62 names, hurt on 27. With the stand-in ranges the order is the same (B +1362, A +652). PASSES the kill line. Per unit of capital R is a little better than B (79 against 66 per 100 unit-days).
+- LONGS, second half, 370 names, stored ranges: A -758 | B -1985 | B+T -1096 | R -1769 | P -1910. The trade-around part lost 1226 on its own: it helped on 80 names and hurt on 214. Buying the dips made the position larger in names that kept falling.
+- LONGS, first half, 458 names, stand-in ranges: A +434 | B +248 | B+T +431 | R -12 | P +369. The trade-around part lost 186 (helped 136, hurt 206). The core held beat recycling with no core (+434 against -12), which matches his own fills.
+- LONGS FAIL the kill line: in all three runs no way of getting larger (dips, or only when working) beat the single core unit. The Trade break exit helps when the position has been built up (B+T against B) and is about even on the core alone.
+- Skip filter (fights the analyst bucket, or chased): second-half longs kept -1.42% a name against skipped -4.29%. First half not readable (the bucket is the 6/29 snapshot).
+- Read: shorts, his rule as stated. Longs, the list add is a one-unit position: in on the add, no adds, out on the removal or the Trade break; it does not earn a bigger size from either dips or strength in 14 months of adds.
+- Limits: the long add and trim triggers are one simple version of "trade around" (rp 0.35 and 0.85); the first half uses a stand-in range; shorts are one falling window (10/2 to 12/11); daily closes; no cost; 4-unit cap.
+- Next: live paper rows by the clerk for every add on both sides under arms A and B; shorts re-run when the window holds a rising month; Kris rules on the card wording.
