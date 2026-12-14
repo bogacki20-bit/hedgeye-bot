@@ -311,3 +311,13 @@ Kris 12/14: "are you taking into account us rotating the capital, I have done we
 - Read: rotation turned a -2% a name list result into about break-even. It did not make the long list pay in this window.
 - Limits: the dated list history starts 6/26. His "done well in the past" may sit before that; hedgeye_signal_strength has partial snapshots from 2/9 (no side, no removals before May), not enough to test. 9 spells dropped where the activity file shows more sold than held. "Peak dollars" overstates the capital he had tied up.
 - Next: rebuild the Signal Strength long list back to January from the mailbox so his first-half fills can be tested the same way.
+
+### H17 fifth cut, 12/14/2026: the first half, long list rebuilt from the mailbox (tools/ss_rebuild_from_mail.py, tools/study_h17_own.py --pre; results local)
+91 "Signal Strength Stocks" emails 10/6/2025 to 6/30/2026 pulled read-only and saved in data/hedgeye_mail_ss (local, ignored). 565 spells, 482 with a dated add. Check: the rebuilt list holds 75 of the 80 names on the first stored full list (6/28). 6 emails where the parsed count is one or more off the subject line.
+- The list itself, add day to removal, 458 dated long adds 10/2025 to 6/2026: avg +0.95%, MEDIAN -2.02%, 39% right, -0.10% against SPY. By add month: Nov +7.7% (65% right), Mar to Jun +2% to +4% average but only 36% to 59% right; Dec, Jan, Feb -3% to -4% (16% to 33% right).
+- His own long trading on the list over the same period (156 name-spells, rotation counted): about flat on peak dollars, 35% of spells made money. The same peak dollars bought at the spell's start and held made about +5%.
+- Where the name rose over the spell he kept about a sixth of the move (+2.4% against +13.9%); where it fell he lost a bit over half of it (-3.3% against -6.0%).
+- Same shape in both halves of the year (this cut and the fourth cut): a long-list name is a loser more often than not, and the average is carried by a few large winners. Rotation trims those winners early, so it protects on the losers and gives back more than that on the winners.
+- Read: on the long list the money is in the few names that run. The question for the card is not the entry, it is how to hold a core through the trims on a name that keeps working (still on the list, trend intact).
+- Limits: weekly emails before April, so add and removal dates are up to a week late there; names on the list on 10/6/2025 and never removed are not seen; peak dollars overstate capital tied up; spells cut at 6/26.
+- Next (design before any result): H18, a core that is never trimmed while the name is on the list and above the Trend cloud, with the card's trims only on the part above the core; back-test on both halves; then live paper rows.
