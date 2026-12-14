@@ -301,3 +301,13 @@ Same 370 long and 122 short adds. One unit in at the add-day close; out at the f
 - Read: the long side of Signal Strength adds had no edge in this window under any entry, exit or add-day condition tested. The short side is a momentum list: it pays most on names already falling and low in the range, which is the opposite of the card's "short the bounce at the top" entry for the FIRST unit. The one filter that held on both sides: skip an add that fights the analyst's side.
 - Limits: one window, falling from 10/30; small groups; about 90 groups cut so a few results are luck; Hedgeye bucket is the 6/29 snapshot.
 - Next: live paper rows by the clerk for every add (both sides, with the add-day fields above); re-run the long side when the window holds a rising market; shorts: first unit on the add day against the card's bounce entry, live.
+
+### H17 fourth cut, 12/14/2026: his own long trading in Signal Strength names, rotation counted (tools/study_h17_own.py; results local in data/reviews/study_h17_own_2026-12-14.md)
+Kris 12/14: "are you taking into account us rotating the capital, I have done well with Signal Strength on the long side". The first three cuts did NOT: they held one unit from add to removal. This cut uses his real fills: for each long-list spell, sells minus buys plus the change in the value of shares held, so every trim and re-buy is counted. Dollar results stay in the local file.
+- 243 name-spells since 6/26. His result on the long list was about flat: slightly negative on the peak dollars he had in the names, 35% of spells made money. Rotation did better than holding where the name fell (he lost about half of what the name lost) and worse where the name rose (he kept about a quarter of the rise).
+- Spells where he traded 4+ times were slightly positive; spells with 1 to 3 trades lost.
+- Still-on-the-list names: 85% of spells positive. Removed names: 29%.
+- His long trading in names OFF the list over the same period was also about flat.
+- Read: rotation turned a -2% a name list result into about break-even. It did not make the long list pay in this window.
+- Limits: the dated list history starts 6/26. His "done well in the past" may sit before that; hedgeye_signal_strength has partial snapshots from 2/9 (no side, no removals before May), not enough to test. 9 spells dropped where the activity file shows more sold than held. "Peak dollars" overstates the capital he had tied up.
+- Next: rebuild the Signal Strength long list back to January from the mailbox so his first-half fills can be tested the same way.
