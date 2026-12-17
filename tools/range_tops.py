@@ -32,7 +32,7 @@ import db_pg
 from tools import level_lines
 from tools.rule_scanner import CASH, EXTRA_SRC, INDEX_FUND, extra_inventory
 
-NEW_SHORT_RP = 0.70          # Kris 12/16 ("lower than is not ok"); the card still says 0.65
+NEW_SHORT_RP = 0.70          # card: new shorts (Kris 12/16)
 MIN_PARTIAL = 0.35
 # fund -> (what it is, gics_sector tag or None, subsector words or None)
 FUNDS = {

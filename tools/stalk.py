@@ -6,7 +6,7 @@
     py -m tools.stalk
 
 Long ranks Signal Strength longs first, then the closest to Trade. Short shows how the name sits
-against the rule card's entry: below Trade, range position 0.65+, green day, 3+ day bounce.
+against the rule card's entry: below Trade, range position 0.70+, green day, 3+ day bounce.
 Earnings within 2 days block a new position, so each name shows its next date.
 """
 from __future__ import annotations
@@ -34,7 +34,7 @@ def short_entry(px: float, trade: float, rp, up_today: bool, bounce: int) -> lis
     miss = []
     if px >= trade:
         miss.append("above Trade")
-    if rp is None or rp < 0.65:
+    if rp is None or rp < 0.70:          # card: new shorts need 0.70+ (Kris 12/16)
         miss.append("rp low")
     if not up_today:
         miss.append("red day")

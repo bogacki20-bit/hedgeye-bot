@@ -1,8 +1,8 @@
-# Rule card (Kris; rewritten 11/14/2026, plus audit round 3 rulings the same evening; SpotGamma rules 11/15; VXN scope 11/16; VIX 30+ ruling 11/20; short press, options note, stop candidate and 2-day range rule 11/21; index rows and yields 11/22; adds against cost allowed 12/4)
+# Rule card (Kris; rewritten 11/14/2026, plus audit round 3 rulings the same evening; SpotGamma rules 11/15; VXN scope 11/16; VIX 30+ ruling 11/20; short press, options note, stop candidate and 2-day range rule 11/21; index rows and yields 11/22; adds against cost allowed 12/4; hedge and alpha check and the 0.70 new-short minimum 12/16)
 
 This is the source of truth for every desk call. It is built on Keith's *Master The Market* (ch. 3–4), his Real-Time Alerts, and Kris's rulings.
 "Laggard / rotate out" or a macro view never overrides it.
-Previous version: `archive/RULE_CARD_before_2026-11-14.md`.
+Previous versions: `archive/RULE_CARD_before_2026-12-16.md`, `archive/RULE_CARD_before_2026-11-14.md`.
 Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `tools/range_structure.py`, `tools/level_lines.py`.
 
 **How a rule gets on this card (Kris 12/6): study first.** A new rule idea is written in `docs/playbook/HYPOTHESIS_REGISTER.md` before it is tested, back-tested on old data with part of the history held back, then run live on paper with rows written at the time, refined, and only then ruled on by Kris and added here. "So we don't shoot ourselves in the foot."
@@ -90,7 +90,8 @@ Tools: `tools/desk_rot.py`, `tools/desk_shorts.py`, `tools/desk_sizing.py`, `too
 - **Whole shares on direct shorts:** round each cover down to whole shares, but always cover at least 1 share. A 1-share short is covered in full at its first trigger.
 
 ## Shorts: entry
-- Bearish trend, below Trade, rp ≥ 0.65, shorted on a GREEN day. Lower highs in the range are best.
+- Bearish trend, below Trade, **rp ≥ 0.70 for a NEW short (Kris 12/16: ".7 in the range is fine but lower than is not ok"; was 0.65)**, shorted on a GREEN day. Lower highs in the range are best.
+  - Adds and top-ups to a short already held stay at rp ≥ 0.65 (see the cycle).
 - Day 3+ of the bounce (consecutive up closes). Day 1–2 names go on the stalk list.
 - **Falling volume = buying exhaustion (Kris 11/13):** volume shrinking day over day across the bounce's up days, today compared at the same clock time. The 20-day average does NOT matter. Heavy-volume bounces: stand aside.
 - Incremental like everything else: open at the 0.5% MIN, never at full size.
@@ -134,6 +135,16 @@ Every held short is worked as a loop: short the bounce, cover some on red, add b
 2. Above TRADE → cover half.
 3. Above TREND → cover all.
 4. 1-share short → cover it all at the first trigger.
+
+## Every check-in: hedge what we own, find alpha in what we don't (Kris 12/16)
+"The whole idea is to hedge in positions we own and create Alfa on the ones we don't own." Every check-in list carries these three lines without being asked. If one has nothing, it says "none". Run `py -m tools.range_tops --book` ahead of the check-in (it takes a few minutes).
+1. **RANGE TOPS:** every sector, factor, bond, currency and commodity fund at rp 0.80 or higher. When one is there, look for shorts inside it (XLP at the top = look at the staples shorts). If we own the fund, the normal trims apply.
+   - **Bonds are read on yields, upside down.** The line always shows the 30-year and 10-year yield rp. A yield at rp 0.20 or lower = bonds at the top: look for interest-rate-sensitive shorts to hedge our bonds.
+2. **HEDGE (what we own):** trims at the top of the range, adds to held shorts, and the Hedgeye names that best offset the actual book.
+3. **ALPHA (what we don't own):** the best setups we do not hold, long and short. Say so when one only repeats a bet already in the book.
+- **Reach into the whole Hedgeye universe,** the analysts' 400+ Position Monitor picks included, not just index and inverse funds.
+- **This is where to look, not a new entry signal.** Every name still has to pass the entry rules above. Whether a fund at its top is an edge by itself is study H27.
+- **Live prices:** pull the price, rp and limit again right before a line is sent, and again when Kris says he is placing the trade. Never use the newest daily bar as the price.
 
 ## Market picture (Kris, 11/14/2026): read the whole market before any single name
 The picture changes two things: **which side gets added first** and **the step size**. It never changes the single-name rules above or the recycle trims and covers.
@@ -231,7 +242,7 @@ The picture changes two things: **which side gets added first** and **the step s
 
 ## Conviction score (Kris, 11/14/2026): rank every name; Kris chooses, no daily cap
 Every action and stalk line carries a score out of 100. Lists sort highest first, and the line shows the breakdown, e.g. `A 86 (card 50 · HE 15 · picture 15 · setup 6)`.
-- **Card checks (up to 50):** the share of the entry checks passed. Short: bearish trend, below Trade, rp 0.65+, day 3+ bounce, buying drying up, green day. Long: bullish trend, rp 0.35 or less, 3+ day selloff, selling drying up, red day. Only names with all checks passed (50) go on the action list; the rest are stalk.
+- **Card checks (up to 50):** the share of the entry checks passed. Short: bearish trend, below Trade, rp 0.70+ (0.65+ for an add to a held short), day 3+ bounce, buying drying up, green day. Long: bullish trend, rp 0.35 or less, 3+ day selloff, selling drying up, red day. Only names with all checks passed (50) go on the action list; the rest are stalk.
 - **Hedgeye backing (up to 20):** Signal Strength same side +10; ETF Pro same side +5; Keith alerted the same side in the last 10 days +5; Position Monitor same side +5 (capped at 20). A side conflict costs −10.
 - **Market picture (up to 15):** the side matches the reading +15 (mixed +7, against 0). Ripple on and the name is in the credit-funded AI sleeve +5. Rates caution on a rate-sensitive buy −5.
 - **Setup quality (up to 15):** lower highs (short) or higher highs and lows (long) +5; rp 0.85+ (short) or 0.20 or less (long) +5; volume shrinking 3 days straight +5.

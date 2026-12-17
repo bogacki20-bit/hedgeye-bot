@@ -57,6 +57,7 @@ LONG_BENCH = ("long_bench",)       # Position Monitor bench (Kris 11/21: read th
 SHORT_BENCH = ("short_bench",)     # The weakest source: it only sets a side when nothing else lists the name.
 BUF = 0.02
 STOP_LONG = 0.05        # card: -5% from cost = close
+NEW_SHORT_RP = 0.70     # card: a NEW short needs rp 0.70+ (Kris 12/16); adds to held shorts stay at 0.65
 STOP_SHORT = 0.04       # card: 4% against = cover half
 WARN = 0.03             # early warning only, not a card rule (Kris 11/21)
 LEVERED_2X = {"ADBG"}     # 2x long funds held short: exposure counts double (card: size by exposure)
@@ -794,7 +795,7 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
                 out.append(dict(base, acct=a, action=f"{'ADD' if longs else 'BUY'} ~${size:.0f}",
                                 why=f"rp {rp:.2f}, red, vol falling; out under {tn_l:.2f}{src}", entry=True))
         if side in ("short",) and rp is not None and tr and tn_s and not any(x[1] < 0 for x in held.get(t, [])):
-            setup = p < tn_s and p < tr and day > 0 and rp >= 0.65 and venue(t) not in NO_SHORT_VENUE
+            setup = p < tn_s and p < tr and day > 0 and rp >= NEW_SHORT_RP and venue(t) not in NO_SHORT_VENUE
             if setup and streak == 2 and vol_fade2:
                 # Day 2 with every other check passed (Kris 11/30): not an entry, shown so it isn't missed.
                 out.append(dict(base, acct=venue(t) or "Individual", action="READY TOMORROW (short)", ready=True,

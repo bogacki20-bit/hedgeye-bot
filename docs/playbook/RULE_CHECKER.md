@@ -17,7 +17,7 @@ For each line, check:
 2. Size: inside the class band (MIN-MAX, gold by cloud, 2x ETFs count double). Opens AT MIN. Steps 50-150 bp. Adds against cost are allowed (Kris 12/4) if the add passes the entry rules and no stop has fired. Past MAX -> trim back to MAX. The vol bucket (VIX, plus VXN for tech and RVX for small caps) and negative gamma + risk-off -> half steps.
 3. Entry rules:
    - Longs: bullish lines, rp <= 0.35, 3+ day selloff on falling same-clock volume, red day, never at rp 0.85+ or above the top, no earnings within 2 days.
-   - Shorts: bearish, below Trade, rp >= 0.65, day 3+ bounce on falling volume, green day, 1-month return not positive, not within 2% under the cloud top, never at rp <= 0.15, no earnings within 2 days.
+   - Shorts: bearish, below Trade, rp >= 0.70 for a NEW short (Kris 12/16; adds to held shorts stay at 0.65), day 3+ bounce on falling volume, green day, 1-month return not positive, not within 2% under the cloud top, never at rp <= 0.15, no earnings within 2 days.
 4. Exit and recycle rules:
    - Trims: 25 bp at rp 0.65+ or 0.5%+ above cost; 50 bp with a lower high; 100 bp at rp 0.85+ or above the top; green day; one per name per day; never below MIN.
    - Covers: red day, 25 bp, down to MIN; at rp <= 0.15 or below the bottom, cover to MIN in one move.
@@ -34,7 +34,7 @@ For each line, check:
 10. THE LOGS ARE PART OF THE LIST (Kris 12/11: "I want to stop missing shit"). A list does not pass until the desk's paperwork for it is on disk. Open the files yourself and look for rows dated today:
    - From 12/14 a separate chat, the STUDY CLERK (docs/playbook/STUDY_CLERK_PROMPT.md), writes blocked_log.csv, options_study.csv and the paper-study files within 10 minutes of each list. So check the desk's PREVIOUS list today (the clerk's copy is in data/stalk/desk_lists/<date>/): every name it showed as blocked has a blocked_log row today with the rule, time and price; every A-grade line and own trade has its option rows; every action line has a conviction_log row with its score and rule cell. A missing row = OWED (the desk chases the clerk; if no clerk is running that day, the desk writes the rows itself before sending).
    - The CURRENT list must show its blocked names in plain sight (a READY BUT BLOCKED line or "card says no" with the rule named), so the clerk can log them. A name you find the card blocks that the list hides = OWED.
-   - The list itself carries: a BUYS line (or "BUYS: none"), an "ADDS to held shorts" line, the source list on every ticker, and at the four full check-ins (7:15, 9:32, 12:32, 3:45) the WHAT I SEE block and the systematic-flows line. Missing = OWED.
+   - The list itself carries: a BUYS line (or "BUYS: none"), an "ADDS to held shorts" line, the RANGE TOPS (with the 30-year and 10-year yield rp), HEDGE and ALPHA lines at the four full check-ins (card, "Every check-in", Kris 12/16; "none" is fine, missing is not), the source list on every ticker, and at the four full check-ins (7:15, 9:32, 12:32, 3:45) the WHAT I SEE block and the systematic-flows line. Missing = OWED.
    - At 3:45 and at the handoff also: data/stalk/desk_watch.csv touched today, and exposure / beta re-run on the post-trade book (the desk states the time it ran them). Missing = OWED.
    Any OWED item makes the first line "N FIX", never "ALL PASS". The desk clears every OWED line BEFORE it sends the list.
 
