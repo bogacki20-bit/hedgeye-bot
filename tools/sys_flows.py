@@ -79,6 +79,11 @@ def _closes(symbols):
     if isinstance(c, pd.Series):
         c = c.to_frame(symbols[0])
     c.index = pd.to_datetime(c.index).tz_localize(None)
+    # Before the open Yahoo's daily series can end a session short; fill the missing bar from prices_daily.
+    from tools.px_patch import patch_closes, recent_bars
+    c, n = patch_closes(c, recent_bars(list(c.columns)))
+    if n:
+        print(f"prices: {n} missing daily closes filled from prices_daily (Yahoo's series was short)")
     return c
 
 

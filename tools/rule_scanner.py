@@ -661,6 +661,10 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
     rs.update({t: rs[_line_key(t)] for t in T if venue(t) and _line_key(t) in rs})
     d = yf.download([YF_KEY.get(t, t) for t in T], period="3mo", interval="1d", progress=False, threads=True,
                     group_by="ticker")
+    # Before the open Yahoo's daily series can end a session short; fill the missing bar from prices_daily.
+    from tools.px_patch import patch_ohlcv, recent_bars
+    own = recent_bars([YF_KEY.get(t, t) for t in T])
+    patched = 0
     fr = _vol_frac(now)
     closing = now.hour * 60 + now.minute >= 15 * 60 + 40
     out = []
@@ -670,6 +674,8 @@ def scan(now: dt.datetime | None = None) -> list[dict]:
             h = d[YF_KEY.get(t, t)].dropna()
         except Exception:
             continue
+        h, n_add = patch_ohlcv(h, own.get(YF_KEY.get(t, t)))
+        patched += bool(n_add)
         if len(h) < 25:
             continue
         cl = h.Close.values
