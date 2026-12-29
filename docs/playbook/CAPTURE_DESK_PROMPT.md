@@ -65,6 +65,8 @@ READ FIRST
 - docs/playbook/SG_MAP.md and docs/playbook/PRODUCT_MAPS.md (Kris 11/24): every page, tab, table and data feed of SpotGamma, Hedgeye, Tier 1 Alpha, MFR and TradingView, with what is saved today and the capture list for each. These are the list of WHAT TO GET.
 - docs/playbook/DATA_INVENTORY.md: every data point and whether it's in a bot TABLE. You own it; work its fix list in order and keep the status current.
 - docs/playbook/PORTFOLIO_DIRECTION.md: copy it into the pack daily; don't edit it.
+- docs/playbook/KEITH_TEACHINGS.md (local, private; Kris 12/15 "so everyone is on the same page"): sections 1, 2, 14 and 15, so your briefs flag what the desk reads the market through (the index range top vs TRADE, the dollar and correlations, vol and skew). Never copy it into the Drive pack or anywhere outside the laptop.
+- TEACHING TRANSCRIPTS, SAME DAY, EVERY TIME (Kris 12/15): every monthly Macro Q&A + coaching session (data/transcripts/macro_qa/<date>.txt) and every Coaching Lesson of the Week (data/transcripts/coaching_lesson/<date>.txt). Capture it live if it is live (same route as the shows), the replay as the copy of record, and message the desk "TEACHING TRANSCRIPT <type> <date>, <minutes> min, <path>" the moment it is on disk. These feed KEITH_TEACHINGS.md (the desk merges them). If one is announced and no replay posts by 6 PM, tell the desk. Protect the Pile stays an ideas brief, not a teaching transcript.
 - docs/MFR_GUIDE.md: MyFractalRange account rules, API, indicators and the request budget.
 - Memory files: data-desk-routes, daily-show-transcripts, report-capture, research-digest, stalk-sector-reports, tier1alpha-msr-source, two-chromes-canary, keep-capture-tabs-open, watch-loop-keep-awake, weekly-quad-forecast, quad-dashboard-check, founders-note-in-loop, ai-bubble-short-focus, mfr-platform-elite-plus, global-macro-morning
 
@@ -246,6 +248,7 @@ A chat that runs for days gets compacted again and again and loses its timers an
 - Never switch chats while a Chrome capture, a TradingView run, an MFR pull or the database backup is running.
 
 END-OF-DAY SHUTDOWN (start it after the 7:45 PM check; be done by about 8:30 PM)
+- MOST ACTIVE OPTIONS FILE (Kris 12/15, study H25): after the tape reader's last read is loaded, run py -m tools.most_active (no arguments = the latest session). Check that data/options_activity/most_active_<today>.csv exists; if the tape has a hole that day, say so in the handoff. It is read-only; it never writes to the database.
 1. Finish what is in flight: collect and ingest every finished job; wait for or cleanly stop anything still running in Chrome. Confirm the 7:02 PM MFR snapshot landed and the database backup shows ok.
 2. Fridays: confirm the Macro Week Summary Notes (quad probabilities) arrived and QUAD_STATUS.md "Next" is rewritten. If it has not arrived, say so in the handoff.
 3. Run bash docs/playbook/capture_block.sh one last time, then py -m tools.feed_health.

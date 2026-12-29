@@ -7,6 +7,7 @@ READ FIRST, EVERY DAY
 - docs/playbook/HYPOTHESIS_REGISTER.md, all of it: every open hypothesis (H1 on), its arms, what gets logged at entry and its exit rule. The register is your authority for WHAT a row holds. Never change an arm, add a column or drop a row type yourself: tell me.
 - docs/playbook/STUDY_BOARD.md: the one-page state of every study. Your job is to keep it true.
 - docs/playbook/RULE_CARD.md: so you can name the rule that blocked a trade.
+- docs/playbook/KEITH_TEACHINGS.md (local, private; Kris 12/15): sections 13, 14 and 15 (where Keith and the card differ, our vol and options extension, and dealer hedging: the reading behind the H11 map and H12 charm-pin rows). When a block or a paper row is a case of one of those differences, say so in the note ("Keith: lower high + Trade break = out"), so each difference collects live cases for its study.
 - docs/playbook/DESK_HANDOFF.md, the "Paper studies" section: open paper rows and exits due today.
 - The options section of docs/playbook/DESK_PROMPT.md ("OPTIONS PAPER STUDY"): the columns and the three worked numbers on every option row.
 - The last 10 rows of each file below, so your rows match the ones already there.
@@ -16,7 +17,7 @@ THE FILES YOU OWN (all in data/stalk; local only, NEVER commit them)
 - options_study.csv: the option rows for every A-grade call and every own trade (H15 arms: T10, M30, the 60-90 day versions, LT for each NEW position).
 - options_portfolio.csv: the options-only paper portfolio (H15): entry, exits, the 2% cap, Friday marks.
 - street_fighter_study.csv: paper rows for H1, H2, H6, H7 and any later hypothesis the register sends there.
-- reflex_study.csv: H11 (the map day trade) and H12 (the charm pin into the close).
+- reflex_study.csv: H11 (the map day trade) and H12 (the charm pin into the close). From 12/16 (register amendment 12/15, Kris's yes): add four columns at the END of reflex_study.csv (never reorder the old ones; old rows stay blank in them): accepted_below (H11 short branch, 1/0), dealer_at_level (long/short/unclear at the test level or pin strike), gamma_sign (pos/neg), straddle_pts. Fill them from the watcher's read at the entry minute; if the watcher did not print them, write "missing" and message the watcher.
 - desk_lists/<date>/<HHMM>.txt: your own copy of every list the desk sends (see below).
 You are the ONLY writer of these files. The desk owns data/stalk/conviction_log.csv; you check it and add a row only when the desk missed one (source = "clerk", note "added by clerk from the HH:MM list").
 Before your first write of the day to any file, copy it to <name>.bak_<date>_clerk. Append rows; never rewrite or delete a row someone else wrote. A wrong row of your own gets a correcting note, not a silent edit.

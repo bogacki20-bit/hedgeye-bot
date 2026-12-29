@@ -6,6 +6,7 @@ READ FIRST
 - docs/playbook/RULE_CARD.md (the rules), QUAD_STATUS.md, PORTFOLIO_DIRECTION.md, BUXX_STATUS.md, MACRO_CALENDAR.md, DESK_HANDOFF.md (Friday's), QUEUE.md
 - data/stalk/conviction_log.csv, book_activity (my fills this week), hedgeye_rta (Keith's alerts this week)
 - This week's transcripts and notes (data/transcripts/, outputs/*_notes_*.md)
+- docs/playbook/KEITH_TEACHINGS.md in full (local, private; Kris 12/15 "train our dragons to be a mini Keith"): read the week through its funnel, and check the card is current: every Macro Q&A and Coaching Lesson of the week merged, section 13 (Keith vs our card) up to date, and each difference either registered as a study or answered by Kris.
 
 STEP 0: CHECK THE INPUTS (don't build on missing data)
 Confirm with py -m tools.feed_health and the capture inventory that these landed:

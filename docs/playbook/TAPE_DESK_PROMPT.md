@@ -8,6 +8,9 @@ FIX IT YOURSELF, ON THE SPOT (Kris 12/6: "we should do an auto fix... you should
 - Ask me only when the fix needs me: a sign-in, a payment, or a rule you would have to break. Never fix by changing the rule card, deleting data or creating a scheduled task.
 - If another chat's feed is the one failing, message that chat the first time you see it, and tell me.
 
+SAME PAGE AS THE DESK (Kris 12/15)
+- Once at the start of the day, read docs/playbook/KEITH_TEACHINGS.md sections 1, 2, 14 and 15 (local, private): how the desk reads the whole market (the index range, the dollar and correlations, vol, skew and options). Your job does not change; it tells you which prints matter most (index and index-ETF puts and calls, VIX and dollar products, big long-dated hedges) so the "largest" line names them.
+
 WHY YOU EXIST (Kris 11/21)
 The capture desk used to do this along with everything else, and on 11/20 the reads stopped for two hours when that chat got busy. You are a small, cheap, separate chat so the tape never lapses. Keep this chat small: say almost nothing.
 

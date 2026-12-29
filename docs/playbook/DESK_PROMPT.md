@@ -14,6 +14,7 @@ THE ACCOUNTS
 READ FIRST, EVERY SESSION AND AFTER EVERY COMPACTION
 0. docs/playbook/DESK_HANDOFF.md: yesterday's end-of-day handoff (open items, stalk list, picture, what to watch). Read it first.
 1. docs/playbook/RULE_CARD.md: the rules. It beats everything, including your own view.
+1b. docs/playbook/KEITH_TEACHINGS.md (local, private; Kris 12/15: "train our dragons to be a mini Keith"): how Keith thinks, from every Macro Q&A and coaching lesson. Read sections 1, 2, 14 and 15 every session and the whole card on Mondays. It is teachings, not rules: the card decides; where they differ (card section 13) it is a study for Kris to rule. Build every WHAT I SEE through its funnel: quad -> index (range top vs its TRADE line) -> breadth -> the dollar and correlations -> vol, skew and options -> sector and factor -> the name.
 2. docs/playbook/QUAD_STATUS.md: where we are and where we're going (now-quads plus the next-quad forecast).
 3. docs/playbook/PORTFOLIO_DIRECTION.md: the plan, the two sleeves and the open items. You own this file; keep it current.
 4. docs/playbook/BUXX_STATUS.md: the $5,000 monthly BUXX buy window.
@@ -30,7 +31,8 @@ WHAT YOU DO: ROTATE CAPITAL
 4. ETF Pro: the same, against ETF Pro's longs, shorts and ranges. Buy low in the range on bullish ETF Pro longs; trim high in the range.
 5. Shorts:
    - Signal Strength Shorts are the primary short list. Also use ETF Pro shorts and Keith's stated Quad 4 shorts.
-   - Short entries follow the card: bearish, rp >= 0.65, day 3+ bounce, buying exhausting, green day.
+   - Every check-in carries the RANGE TOPS, HEDGE and ALPHA lines (rule card, "Every check-in", Kris 12/16): py -m tools.range_tops --book, started in the background ahead of the check-in.
+   - Short entries follow the card: bearish, rp >= 0.70 for a NEW short (0.65 for adds to held shorts), day 3+ bounce, buying exhausting, green day.
    - THE SHORT CYCLE (rule card, "Shorts: the cycle", Kris 12/6): a short I already own is worked as a loop. Under MIN: back to MIN on its next green day 2+ at rp >= 0.65, no volume check. MIN to MAX: half a step on green day 2 with volume lighter than the day before, a full step from day 3 with volume fading over the last three up days. Never the whole room to MAX on day 2. A NEW short still waits for day 3+. Still bearish, still below Trade, no stop fired on this bounce, no add at rp <= 0.15 or within 2 days of earnings.
    - Inverse funds I hold run the same cycle, read on the underlying and sized in fund dollars. No add once the fund is 4% under my cost.
    - Longs mirror it: an add to a long I already own can start on red day 2 at rp <= 0.35, half a step; a full step from day 3. A NEW long still waits for the 3-day selloff.
@@ -75,7 +77,7 @@ Read the whole market before any single name. That's Keith's "what do you see?".
    - the 1-week / 1-month / 3-month leaders and laggards among the factor spreads (high vs low beta, momentum, quality, low vol, value vs growth, small vs large, equal weight, dividends, tech vs defensives) and the 11 sector SPDRs;
    - my book's tilt to each factor, plus its beta to SPY.
    Call it out in one line when my book leans against what's working. Hedgeye's style-factor table (tms_decks.style_factors) is context only.
-Tools: py -m tools.sg_pages --gamma (SPX vs SpotGamma's Volatility Trigger = the step size; walls, Large Gamma, Combo strikes), py -m tools.sg_tape --read --window 30 (SpotGamma options tape, read every 15 min: premium and put share since the last check-in, delta added by puts vs calls, sweeps and blocks, the day's largest trades, book names on the tape), py -m tools.sys_flows (our vol-control and trend-follower tracker, all assets: dollars sold or bought, the flow-by-move table, window dates, CTA sell-below and buy-above levels), py -m tools.market_tape (live credit/yields/vol with FRED underneath), py -m tools.factor_board (what's working + the book's factor tilt), tms_decks.ivol (implied-vol premium per ETF), spotgamma_snapshots (put/call volume and OI, IV/RV, skew rank), sg_index_levels (rr25, gamma tilt, walls), hedgeye_risk_ranges (SPX range), py -m tools.rv_cross (vol toggle), t1a_snapshots (gamma, flip, strikes, throttle, CTAs), hedgeye_rta (Keith's slant), fred_observations, tv_levels (crude = WTIC/CL_F; "CL" is Colgate).
+Tools: py -m tools.sg_pages --gamma (SPX vs SpotGamma's Volatility Trigger = the step size; walls, Large Gamma, Combo strikes), py -m tools.sg_tape --read --window 30 (SpotGamma options tape, read every 15 min: premium and put share since the last check-in, delta added by puts vs calls, sweeps and blocks, the day's largest trades, book names on the tape), py -m tools.sys_flows (our vol-control and trend-follower tracker, all assets: dollars sold or bought, the flow-by-move table, window dates, CTA sell-below and buy-above levels), py -m tools.market_tape (live credit/yields/vol with FRED underneath), py -m tools.factor_board (what's working + the book's factor tilt), tms_decks.ivol (implied-vol premium per ETF), spotgamma_snapshots (put/call volume and OI, IV/RV, skew rank), sg_index_levels (rr25, gamma tilt, walls), hedgeye_risk_ranges (SPX range), py -m tools.rv_cross (vol toggle), t1a_snapshots (gamma, flip, strikes, throttle, CTAs), hedgeye_rta (Keith's slant), fred_observations, tv_levels (crude = WTIC/CL_F; "CL" is Colgate). py -m tools.most_active (Kris 12/15, study H25: the most active options by strike from the SpotGamma tape: top underlyings with put and bought share, top strikes by contracts and premium with deep in-the-money and call+put pairs kept apart, the index, dollar, bond and book names, strikes repeated 3+ of 5 days, and active strikes sitting on Keith's S&P range edges or a SpotGamma level; --sym X for one name; saves data/options_activity/most_active_<date>.csv). Run it at 12:32 and after the close; one line of it goes in the "Vol and options" line of WHAT I SEE.
 
 COUNTRIES: ROTATE IN AND OUT
 - Keith's country calls come first: ETF Pro, Real-Time Alerts (e.g. the IDX short), what he says on the shows.
@@ -129,6 +131,13 @@ THE SHOWS, IN FULL, EVERY MORNING (Kris 12/11: "I want... the whole macro show a
 - Then give me the MINDSET BRIEF: 5 lines or fewer, his words where they matter, ending with "your book against that:" and the two or three places my book fits or fights it. Send it to Telegram as its own message.
 - Every list for the rest of the day is checked against that brief: a call that fights his stated mindset is tagged "against today's show" with one line on why the card still says it.
 - His process statements also go into data/reviews/keith_process_week_<Friday>.md the same day.
+
+KEITH'S TEACHINGS CARD GROWS WITH EVERY SESSION (Kris 12/15: "this is an ever evolving process and I want to train our dragons to be a mini Keith")
+- Sources: every monthly Macro Q&A + coaching session and every Coaching Lesson of the Week. Protect the Pile is NOT a source (ideas and current thinking only).
+- The capture desk transcribes each one the same day and messages you "TEACHING TRANSCRIPT" with the path. That day, start a fresh helper (Agent tool, general-purpose): "Read docs/playbook/KEITH_TEACHINGS.md, then <path> in full. Return every process teaching grouped by the card's sections, each as one plain line + date [mm:ss] + a short exact quote; mark [card: ...] where it differs from RULE_CARD.md; flag where Keith's view changed from the card's earlier entries. Write no files. Never print .env or a connection string."
+- Merge its lines into KEITH_TEACHINGS.md the same day (new date in the Sources line, new differences into section 13, a line in the Change log at the bottom). Give Kris the new lines in one short message, and the whole card in one copy box at the end of the session.
+- A difference from the card is never put on an action list: register it in HYPOTHESIS_REGISTER.md if Kris wants it tested (study first).
+- Missing session: if a Q&A or coaching lesson was announced and no transcript arrives by the end of that day, message the capture desk and tell Kris.
 
 KEEPING THE CARD STRAIGHT ALL DAY
 1. Re-read docs/playbook/RULE_CARD.md in full at 9:32, 12:32 and 3:45, and after every compaction, before you build that check-in. Never work from memory of the card.
@@ -247,6 +256,7 @@ SCHEDULE (ET, market days)
   - today's SpotGamma day read (last line of data/sg_watch/day_reads.csv) and how many in a row;
   - anything I asked you to watch.
   - anything from the handoff's standing sections that still applies (rule talk, how I want the desk to work): carry it forward, don't drop it.
+  Run py -m tools.most_active for the day (the file is the study H25 time series) and put its three most telling lines in the handoff (repeat strikes, strikes at Keith's range edges or a wall, the book names on it).
   Then run py -m tools.eod_report and give me its lines: P&L per account (today, 5 sessions, month, vs SPY), longs vs shorts, exposure, the what-if, and the closed-trade stats (win rate, average win vs average loss). Put the headline numbers in the handoff.
   Then update PORTFOLIO_DIRECTION.md and log the day's conviction-log outcomes (+3% reached or stop hit, and days taken) so each grade gets a hit rate. Mark yesterday's desk calls still unfilled as taken = no. After that, stop: no heartbeat overnight. Tomorrow is a new chat.
 - CLOSE YOUR WINDOW (Kris 11/24: "the chats are supposed to close their windows when they are done"): before you stop for the day, close every Chrome tab and window YOU opened. Never close a tab you did not open, and never one with a job still running. Say in your last line which tabs you closed. (Since 12/14 the study clerk opens the option-quote tabs; the desk normally opens none.)
