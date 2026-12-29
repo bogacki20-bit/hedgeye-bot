@@ -82,6 +82,11 @@ ACTION_SENTENCE_RE = re.compile(
     r"([A-Z][A-Z0-9,\s]+?)(?:\.|$|;)",
     re.I,
 )
+# 12/14: moves with no size were never stored: full exits ("I sold all FTXG, IAK, and ITB.") and new starts
+# ("I added NOBL, BNDX, and ITB at my mins."). They go in with bps NULL (action sold / added), like the hand-loaded 12/1 rows.
+UNSIZED_RE = re.compile(
+    r"\b(?:(sold|covered)\s+all\s+(?:of\s+)?(?:my\s+)?([A-Z][A-Z0-9,\s]+?)(?:\.|$|;)"
+    r"|(added|bought)\s+([A-Z][A-Z0-9,\s]+?)\s+at\s+my\s+mins?\b)", re.I)   # "bought UAE at my min" = a new start too
 TICKER_LIST_RE = re.compile(r"\b([A-Z0-9]{2,6}(?:[.\-][A-Z0-9]{1,4}){0,2})\b")  # suffix-aware, same dialect
 
 
@@ -131,6 +136,12 @@ def parse_body(html_body: str, snapshot_date: date) -> dict:
                     "ticker":     tk,
                     "commentary": commentary[:500],
                 })
+        for um in UNSIZED_RE.finditer(commentary):
+            for tm in TICKER_LIST_RE.finditer(um.group(2) or um.group(4)):
+                if tm.group(1) in {"AND", "THE", "FOR", "OF", "TO", "BPS", "IN", "PA", "ALL", "MY"}:
+                    continue
+                result["actions"].append({"action": (um.group(1) or "added").lower(), "bps": None,
+                                          "ticker": tm.group(1), "commentary": commentary[:500]})
 
     return result
 

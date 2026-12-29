@@ -79,7 +79,8 @@ FEEDS = [
     dict(name="Macro Show summary notes", src="Hedgeye", kind="mail", subj="THE MACRO SHOW: Summary Notes%", by="11:30",
          t="hedgeye_macro_show_notes", c="publish_date", how="py -m tools.fill_empty_tables"),
     dict(name="Portfolio Solutions re-rank", src="Hedgeye", kind="mail", cls="portfolio_solutions", by="14:00",
-         t="hedgeye_portfolio_solutions", c="snapshot_date", tol=0.8, how=_p("parser_portfolio_solutions")),
+         t="hedgeye_portfolio_solutions", c="snapshot_date", tol=0.7,  # 12/16: list shrank 20->18 as Keith sold equities (18/23 usual = PARTIAL false alarm)
+         how=_p("parser_portfolio_solutions")),
     dict(name="Signal Strength lists", src="Hedgeye", kind="mail", cls="signal_strength", by="14:30",
          t="ss_roster_anchor", c="anchor_date", how=_p("parser_signal_strength")),
     dict(name="Real-Time Alerts", src="Hedgeye", kind="mail", cls="rta", per_mail=True,
@@ -555,6 +556,13 @@ def check_log(cur, f: dict, days: list[dt.date], now: dt.datetime) -> list[dict]
             rows = [r for r in _read_csv("reflex_study.csv") if r.get("date") == d]
             if not rows:
                 out.append(_row(f, day, "N/A", 0, "", "rows", note="no reflex setups logged that day"))
+                continue
+            # 12/14: only real paper trades need an exit. "ARMED, no entry yet" plan lines and the H12 drift line never
+            # opened a position. A PAPER BUY/SELL logged without its entry still counts, so it shows as a hole.
+            rows = [r for r in rows if (r.get("entry") or "").strip()
+                    or (r.get("paper_action") or "").strip().upper().startswith("PAPER")]
+            if not rows:
+                out.append(_row(f, day, "N/A", 0, "", "rows", note="setups logged, none became a paper trade"))
                 continue
             done = [r for r in rows if (r.get("exit_time") or "").strip() and (r.get("exit_px") or "").strip()]
             over = now >= close_dt(day) + dt.timedelta(minutes=30)

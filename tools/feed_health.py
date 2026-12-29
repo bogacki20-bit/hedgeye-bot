@@ -34,6 +34,8 @@ FEEDS = [
     ("Signal Strength", "Hedgeye", "hedgeye_signal_strength", "snapshot_date", 1),
     ("Real-Time Alerts", "Hedgeye", "hedgeye_rta", "signal_date", 2),
     ("Keith's signals", "Hedgeye", "hedgeye_keiths_signals", "signal_date", 5),   # weekly (Mondays)
+    # 12/7: full sector lists from the Monday PDF (tools/position_monitor_snapshot.py); 6 weekdays = stale past ~8 days
+    ("Position Monitor snapshot (full lists)", "Hedgeye", "hedgeye_position_monitor_snapshot", "snapshot_date", 6),
     ("ETF Pro ranges", "Hedgeye", "hedgeye_etf_pro_ranges", "week_of", 5),
     ("Quad (dashboard)", "Hedgeye", "hedgeye_quad", "as_of", 5),
     ("Hedgeye emails", "Hedgeye", "hedgeye_emails_raw", "received_at", 1),
@@ -170,8 +172,8 @@ def check(now: dt.datetime | None = None) -> list[dict]:
             # Asian listings carry the next session's date by US morning, so bar or bar+1
             cur.execute("SELECT count(*), count(*) FILTER (WHERE EXISTS (SELECT 1 FROM tv_levels t "
                         "  WHERE t.ticker = s.ticker AND t.range_high IS NOT NULL "
-                        "  AND t.bar_date BETWEEN %s AND %s::date + 1)) FROM v_screener s "
-                        "WHERE s.band_source IS NULL OR s.band_source = 'tv'", (bar, bar))
+                        "  AND t.bar_date >= %s)) FROM v_screener s "   # >= bar: Asia and crypto carry a later bar on Mondays (12/21)
+                        "WHERE s.band_source IS NULL OR s.band_source = 'tv'", (bar,))
             need, have = cur.fetchone()
         pct = 100.0 * have / need if need else 100.0
         out.append({"label": "TradingView MFR ranges", "src": "TradingView",

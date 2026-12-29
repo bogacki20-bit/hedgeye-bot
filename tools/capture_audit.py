@@ -43,10 +43,10 @@ TABLES = [
     ("hedgeye_trend_daily", "date", 2),   # quad_nowcast_daily retired 11/14 (one-off ML table; hedgeye_quad + QUAD_STATUS replace it)
     ("hedgeye_cap_alloc_dashboard", "as_of", 2), ("hedgeye_cap_alloc_country_quads", "as_of", 2),
     ("hedgeye_monthly_trend_tail", "as_of", 25), ("hedgeye_trend_changes", "change_date", 2),   # 11/14 dashboard pages
-    ("hedgeye_gip_model", "as_of", 7), ("hedgeye_monthly_quad_probs", "as_of", 7),
+    ("hedgeye_gip_model", "loaded_at", 2), ("hedgeye_monthly_quad_probs", "loaded_at", 2),   # last READ, not Hedgeye's stamp: the panels can go weeks unchanged (12/08-12/21)
     ("hedgeye_dashboard_positions", "as_of", 2), ("hedgeye_rta_archive", "close_ts", 5),
     ("hedgeye_risk_range_outbucket", "as_of", 2), ("hedgeye_the_call_analyst", "as_of", 2),
-    ("hedgeye_early_look", "publish_date", 1), ("hedgeye_macro_show_notes", "publish_date", 1), ("hedgeye_quad_nowcast", "publish_date", 7),
+    ("hedgeye_early_look", "publish_date", 1), ("hedgeye_macro_show_notes", "publish_date", 1), ("hedgeye_quad_nowcast", "parsed_at", 2),
 ]
 
 

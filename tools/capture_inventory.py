@@ -57,6 +57,7 @@ VIDEO_RULES = [
     (r"The Call @ Hedgeye \| (REPLAY|Replay & Summary)", "the_call", "title", 0),
     (r"THE CALL @ HEDGEYE \| (REPLAY|Replay)", "the_call", "title", 0),
     (r"Summary Notes & Replay \|", "macro_show", "title", 0),
+    (r"^The Macro Show with ", "macro_show", "title", 0),   # portal-only show page (12/17: rows showed in_bot=no)
     (r"CALL REPLAY \| Q\d 20\d\d MACRO THEMES", "macro_themes", "item", 4),   # replay re-sent days later (11/15 for the 11/12 call)
     (r"^REPLAY \| ([A-Z]{1,5}) \|", "{tkr}_call", "item", 1),
     (r"Call Replay \| .*Housing", "housing_call", "item", 6),

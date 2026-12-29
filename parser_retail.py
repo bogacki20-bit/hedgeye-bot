@@ -98,6 +98,11 @@ _SCAN_RE = re.compile(r"\b[A-Z]{2,5}(?:\.[A-Z]{1,3})?\b")
 _STATUS_RE = re.compile(
     r"\b([A-Z]{2,5})\s*\(\s*(Active|Bench|Top\s+Idea|New)?\s*(Long|Short)\s*\)",
     re.I)
+# 12/14/2026: "CROX (Long Bias)", "Salomon (AS – Top Idea Long)", "PUM.DE (Short Bias)".
+# A mail whose only tags were these parsed to 0 rows and was marked failed.
+_STATUS2_RE = re.compile(
+    r"\b([A-Z]{2,5}(?:\.[A-Z]{1,3})?)\s*(?:\(|[–-])\s*"
+    r"(?:(Top\s+Idea|Active|Bench)\s+(Long|Short)|(Long|Short)\s+(Bias))\s*\)")
 
 
 def _scan_tickers(text: str) -> list[str]:
@@ -141,6 +146,14 @@ def parse_retail(subject: str, body_text_or_html: str) -> list[dict]:
     for m in _STATUS_RE.finditer(body):
         tier = re.sub(r"\s+", "_", (m.group(2) or "").strip().lower()) or None
         add(m.group(1).upper(), m.group(3).lower(), tier)
+    for m in _STATUS2_RE.finditer(body):
+        if m.group(1) in _STOP:
+            continue
+        if m.group(5):                          # "No Bias" carries no side: left out
+            add(m.group(1), m.group(4).lower(), "bias")
+        else:
+            add(m.group(1), m.group(3).lower(),
+                re.sub(r"\s+", "_", m.group(2).lower()))
 
     if product == "soundbites":
         m = re.search(r"Callouts\s+Include\s*:\s*(?P<list>.+?)"

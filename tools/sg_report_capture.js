@@ -22,7 +22,7 @@
     m = t.match(FN);
     if (m) {
       const d = new Date(m[2] + ' 12:00');
-      if (!isNaN(d)) return { kind: m[1] === "Founder's Note" ? 'AM Note' : m[1], date: d.toISOString().slice(0, 10) };
+      if (!isNaN(d)) return { kind: m[1] === "Founder's Note" ? (/at (1[2]|[1-9]):\d\d PM/.test(t) ? 'PM Note' : 'AM Note') : m[1], date: d.toISOString().slice(0, 10) };
     }
     return null;
   };

@@ -89,18 +89,22 @@ def ingest(path: str) -> dict:
     db_pg._load_dotenv_fallback()
     dest = _file_away(path)
     rel = dest.replace("\\", "/")
-    n, size, feeds = 0, 0, set()
+    n, size, feeds, rows = 0, 0, set(), []
     with db_pg.get_conn() as c, c.cursor() as cur:
         cur.execute(DDL)
         for i, r in _records(dest):
             body = r.get("body") or ""
-            cur.execute("INSERT INTO sg_tap_index (captured_at, host, path, q, sym, page, status, ctype, b64, bytes, file, line) "
-                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (file, line) DO NOTHING",
-                        (r["t"], r.get("host") or "", r["path"], r.get("q") or "", _sym(r.get("q") or ""), r.get("page"),
+            rows.append((r["t"], r.get("host") or "", r["path"], r.get("q") or "", _sym(r.get("q") or ""), r.get("page"),
                          r.get("status"), (r.get("ctype") or "")[:80], bool(r.get("b64")), len(body), rel, i))
             n += 1
             size += len(body)
             feeds.add(r["path"])
+        # 12/21: 500 rows per statement; one INSERT per row took ~2 min for 4,000 answers
+        ph = "(" + ",".join(["%s"] * 12) + ")"
+        for k in range(0, len(rows), 500):
+            part = rows[k:k + 500]
+            cur.execute("INSERT INTO sg_tap_index (captured_at, host, path, q, sym, page, status, ctype, b64, bytes, file, line) VALUES "
+                        + ",".join([ph] * len(part)) + " ON CONFLICT (file, line) DO NOTHING", [v for row in part for v in row])
         c.commit()
     return {"file": rel, "answers": n, "feeds": len(feeds), "raw_mb": round(size / 1048576, 1),
             "disk_mb": round(os.path.getsize(dest) / 1048576, 1)}

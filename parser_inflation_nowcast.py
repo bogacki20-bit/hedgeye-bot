@@ -47,6 +47,13 @@ NOWCAST_FWD_RE = re.compile(
 NOWCAST_BASE_RE = re.compile(
     r"base\s+case\s+nowcast\s+of\s+\+?([0-9]+(?:\.\d+)?)\s*%\s*y/y"
     r"(?:\s+for\s+([A-Z][a-z]+))?", re.I)
+# 12/21/2026 wording: "Our base-case estimate for December headline inflation is
+# 3.45% y/y, ... and implies 23 bps of sequential disinflation."
+NOWCAST_EST_RE = re.compile(
+    r"base[\s-]+case\s+estimate\s+for\s+([A-Z][a-z]+)\s+(?:\d{4}\s+)?headline"
+    r"\s+(?:CPI\s+)?(?:inflation\s+)?is\s+\+?(\d+(?:\.\d+)?)\s*%\s*y/y"
+    r"(?:.{0,200}?implies\s+([+-]?\d+)\s*bps\s+of\s+sequential\s+(\w+))?",
+    re.I | re.S)
 RELEASE_RE = re.compile(
     r"CPI\s+Release\s+Date:\s*([A-Z][a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?", re.I)
 
@@ -113,6 +120,13 @@ def parse_inflation_nowcast(body: str, year: int) -> dict:
                 pass
         if not rec["nowcast_period"] and mb.group(2):
             rec["nowcast_period"] = mb.group(2).title()
+
+    m = NOWCAST_EST_RE.search(body)
+    if m and rec["nowcast_yoy"] is None:
+        rec["nowcast_period"] = m.group(1).title()
+        rec["nowcast_yoy"] = float(m.group(2))
+        if m.group(3):
+            rec["nowcast_seq_bps"] = _signed(m.group(4), m.group(3))
 
     m = RELEASE_RE.search(body)
     if m:

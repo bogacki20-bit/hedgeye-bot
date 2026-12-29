@@ -43,11 +43,13 @@ _MOVE_RE = re.compile(
 # Financials PM grammar: "Moved to <Tier> <Side>: A, B, C"
 _MOVED_RE = re.compile(
     r"Moved\s+to\s+(?P<tier>Best\s+Idea|Active|Long\s+Bench|Short\s+Bench)"
-    r"\s*(?P<side>Long|Short)?\s*:\s*(?P<list>[A-Z0-9 ,.]*)", re.I)
+    r"\s*(?P<side>Long|Short)?\s*:[ \t]*(?P<list>[A-Z0-9 ,.]*)", re.I)   # not \s after the colon: an empty
+#   "Moved to Best Idea Long:" line then ran on and swallowed the next line (12/7 Short Bench, 12/14 Long Bench lost)
 
 # section headers in the all-sector email (subset that matters is fine —
 # unknown headers still switch the sector label)
-_SECTORS = ("Communications|Consumer Staples|Retail|Financials|Health ?Care|"
+_SECTORS = ("Small Caps|Gaming,? Lodging (?:&|and) Leisure|"   # whole name first, or it was stored as "Leisure" (12/14)
+            "Communications|Consumer Staples|Retail|Financials|Health ?Care|"
             "Healthcare|Industrials|Technology|Energy|Utilities|Materials|"
             "REITs|Real Estate|Gaming|GLL|Housing|Consumer Discretionary|"
             "Media|Internet|Cannabis|China|Software|Semis|Transports|Defense|"

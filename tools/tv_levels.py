@@ -48,6 +48,8 @@ def pairs() -> list[list[str]]:
                     ["EWT", "BATS:EWT"], ["CYB", "BATS:CYB"], ["EWI", "BATS:EWI"], ["FXA", "BATS:FXA"], ["CEW", "BATS:CEW"], ["UDN", "BATS:UDN"],
                     ["EWO", "BATS:EWO"], ["ECH", "BATS:ECH"], ["GXG", "BATS:GXG"], ["EEM", "BATS:EEM"], ["EZU", "BATS:EZU"], ["EFNL", "BATS:EFNL"], ["GREK", "BATS:GREK"], ["EIDO", "BATS:EIDO"], ["EIRL", "BATS:EIRL"], ["EWN", "BATS:EWN"], ["EPU", "BATS:EPU"], ["EPOL", "BATS:EPOL"], ["PGAL", "BATS:PGAL"], ["KSA", "BATS:KSA"], ["EWP", "BATS:EWP"], ["EWD", "BATS:EWD"], ["THD", "BATS:THD"], ["TUR", "BATS:TUR"]]
     out += [p for p in MACRO_EXTRAS if p[0] not in have]
+    # Desk adds not yet in the screener (12/18: UTHY, Kris allowed it for the long-bond call).
+    out += [[t, f"BATS:{t}"] for t in ["UTHY"] if t not in {x for x, _ in out}]
     # Bond-proxy stalk names (11/6) the screener doesn't carry yet.
     out += [[t, f"BATS:{t}"] for t in "XEL KMB DUK PG CL JNJ ABBV MRK CB PGR TRV CHD".split() if t not in have]
     out.append(["USD_SEMI", "BATS:USD"])          # the book's USD is the 2x semis ETF
@@ -91,7 +93,8 @@ def ingest(path: str) -> dict:
         # symbol sanity (9/26: bare "CORN" resolved to a corn-futures CFD at 533,
         # not the $19.70 Teucrium ETF). A close > MISMATCH_PCT away from the
         # bot's own price is the wrong instrument -> miss, never stored.
-        cur.execute("SELECT ticker, COALESCE(mfr_price, price) FROM v_screener "
+        # 12/16 capture desk: price first (newest of Yahoo/MFR); mfr_price can be a frozen snapshot (BTC 11/28 59,818).
+        cur.execute("SELECT ticker, COALESCE(price, mfr_price) FROM v_screener "
                     "WHERE ticker = ANY(%s)", ([r["t"] for r in rows],))
         ref = {t: float(p) for t, p in cur.fetchall() if p}
         for r in rows:
@@ -162,7 +165,7 @@ def ingest_ranges(path: str) -> dict:
     rows = [_parse_line(ln) for ln in pathlib.Path(path).read_text(encoding="utf-8").splitlines() if ln.strip()]
     today = dt.date.today()
     with db_pg.get_conn() as conn, conn.cursor() as cur:
-        cur.execute("SELECT ticker, COALESCE(mfr_price, price) FROM v_screener WHERE ticker = ANY(%s)",
+        cur.execute("SELECT ticker, COALESCE(price, mfr_price) FROM v_screener WHERE ticker = ANY(%s)",
                     ([r["t"] for r in rows],))
         ref = {t: float(p) for t, p in cur.fetchall() if p}
         for r in rows:

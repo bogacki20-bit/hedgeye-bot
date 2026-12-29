@@ -165,9 +165,11 @@ def _upsert(cur, table: str, keys: list[str], cols: list[str], rows: list[list])
     if not rows:
         return
     sets = ",".join(f"{c}=EXCLUDED.{c}" for c in cols if c not in keys)
-    cur.executemany(
+    from psycopg2.extras import execute_batch   # 12/21: 500 statements per round trip; executemany sent one row at a time (~2 min a pass)
+    execute_batch(
+        cur,
         f"INSERT INTO {table} ({','.join(cols)}) VALUES ({','.join(['%s'] * len(cols))}) "
-        f"ON CONFLICT ({','.join(keys)}) DO UPDATE SET {sets}", rows)
+        f"ON CONFLICT ({','.join(keys)}) DO UPDATE SET {sets}", rows, page_size=500)
 
 
 DAILY_COLS = ["trade_date", "sym", "px", "iv30", "iv30_lo", "iv30_hi", "iv30_pos", "front_iv", "front_dte", "iv90", "slope",
