@@ -75,6 +75,9 @@ def rebuild() -> int:
         FROM book_activity
         WHERE action_type IN ('buy', 'sell') AND NOT is_option
           AND quantity IS NOT NULL AND quantity <> 0
+          AND underlying IS NOT NULL    -- CUSIP-only history rows (12/6 load)
+                                        -- have no ticker: not a lot, and a
+                                        -- None here broke the sort below
           AND action_raw NOT LIKE 'TELEGRAM FILL%%'  -- bridge rows, not record
         ORDER BY underlying, account_number, run_date, id""")
     acts = list(acts) + [
