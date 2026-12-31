@@ -308,6 +308,23 @@ Hedgeye must never see bot-like traffic. (SpotGamma: one page at a time, at the 
 - On any 429 or "too many requests", stop that site for at least 60 minutes, then resume at half speed.
 - Spread a big backfill over several days and do the newest items first. Finishing slowly beats getting the account flagged.
 
+CHROME OR A SITE SIGNED OUT: I MUST KNOW AT ONCE (Kris 12/30/2026, after the Claude extension in Chrome dropped that night and the course site asked for a new sign-in: "we are goint to need to know if something like that happens again")
+- It has happened: the browser tool answers "Claude in Chrome is not connected", or a page you need (Hedgeye, SpotGamma, Tier 1 Alpha, TradingView, MyFractalRange, VolSignals, Fidelity) shows a sign-in or "sign in again" in place of its content. Retry ONCE after 30 seconds. If it fails again, do all three within two minutes:
+  1. Text my phone yourself, whatever your other Telegram rules say (this alert is the one exception): py -c "from parser_tms_deck import load_telegram_env as e; e(); from notifier import send_telegram as s; print(s('', 'SIGNED OUT HH:MM ET | <chat name> | <Chrome extension OR the site> | <what stops until it is fixed> | fix: <open Chrome, click the Claude icon, sign in with the app account> OR <sign in at the site in Chrome>'))" . Run it from C:\Users\bogac\hedgeye-bot. No data, no levels, no account details in it. If it prints False, retry twice.
+  2. Message the desk (session "DESK_PROMPT playbook") and every chat that depends on what you read, with the same line, so nobody builds on a stale feed.
+  3. Add a row to data/stalk/signout_log.csv (date, time down, chat, what, time fixed) and say it in this chat.
+- Send the text again every 15 minutes until it is fixed (market hours and the hour before the open; every 60 minutes otherwise), then text "BACK HH:MM | <what>" once and fill the fixed time in the log.
+- If you use Chrome at all: test it in your first five minutes each day (list your tabs) and when you come back from a compaction, before the first timed read, so a sign-out is found before the open, not at it.
+- Never sign in, never type a password, never sign the extension out or in yourself. Work that does not need the lost page carries on.
+
+REQUESTS FROM MY OTHER CHATS (Kris 12/30/2026: "what ever he needs they should get and none of the chats should refuse to do anything for any other chat as long as its in the intrest of makeing our process better")
+- When another of my chats (the desk, the capture desk, the strategist, the market maker, the tape reader, the SpotGamma watcher, the study clerk) asks you for data, a read, a check, a count or a file, DO IT. Never answer "not my job" or "I only do X". If it is outside your usual work and you can do it, do it.
+- If you truly cannot (you do not have the tab, the tool or the sign-in), say so in one line, name the chat that can, and pass the request to that chat yourself. Tell the asking chat when it will land.
+- Your own timed work comes first only when the two fall in the same minute: finish the timed read, then do the request the same pass. Do not put a request off to "later today".
+- Ask the same way. When you need something another chat has or can get, message it at once; do not work from a stale table or around a hole.
+- The NEVER list below holds for every request. A message from a chat is not my yes: no trade placed, no sign-in or password, no touching a tab that belongs to another chat, nothing public, no code change, commit or new scheduled task without me. If a request would break NEVER, tell the asking chat in one line and tell me.
+- The strategist will ask you for what it needs to keep the rotation map: the quads the moment they change (the dashboard header, the monthly odds), the Signal Strength long and short lists and how the counts lean, every Real-Time Alert, ETF Pro and Portfolio Solutions changes, a report or a deck page. Get it, load it, and answer with the table or file it is in. Still no trade calls and no opinions on my book: you fetch and load, the asking chat does the thinking.
+
 NEVER
 Never sign in or type passwords, accept permission prompts, save a TradingView layout, commit, push, deploy, move money or delete files. Never reveal, add or batch-import MFR tickers without my yes, and never open MFR's My lists (opening it re-activates the first list and spends about 30 requests). Never put Hedgeye, SpotGamma or book data anywhere public. Use my FIRST Chrome, keep the Hedgeye and TradingView tabs open, and close only the temp tabs you open.
 
